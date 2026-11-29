@@ -73,7 +73,7 @@ app.innerHTML = `
 
     <section class="card" id="exhibit1">
       <h2>Exhibit 1: Build the Keypair</h2>
-      <p><b>Goal:</b> produce two polynomials — a secret short <b>f</b> and a public noisy <b>h</b>. Key generation retries until <b>f</b> is invertible mod 3 and mod 2048 (it needs an inverse for both decryption and for building <b>h</b>). That probabilistic retry loop is expected behavior, not an error — click Generate a few times and you will occasionally see a discarded <b>f</b>.</p>
+      <p><b>Goal:</b> produce two polynomials — a secret short <b>f</b> and a public noisy <b>h</b>. Key generation includes a retry fallback because <b>f</b> must be invertible mod 3 and mod 2048 (it needs an inverse for both decryption and for building <b>h</b>). The current fixed-weight preset is unlikely to discard a candidate in an ordinary session, so the log usually completes on its first attempt.</p>
       <div class="controls">
         <button id="generate-keypair" type="button" aria-controls="keygen-log ring-public ring-private">Generate Keypair</button>
         <span id="keygen-summary" class="status neutral" role="status" aria-live="polite">No keypair generated yet.</span>
@@ -97,6 +97,7 @@ app.innerHTML = `
       </p>
       <p id="inspect-1" class="ring-inspect" role="status" aria-live="polite">Hover or move over a ring to inspect individual coefficients.</p>
       <p class="ring-story"><b>Read the two rings side by side.</b> The private <b>f</b> is <em>short</em> because every coefficient is only −1, 0, or +1; for this profile it has 143 +1s, 142 −1s, and 158 zeros, so calling it sparse would be misleading. The public <b>h = p·F<sub>q</sub>·g</b> is produced by polynomial inversion and multiplication modulo <b>q = 2048</b>, leaving residues throughout the mod-q range. Inspecting one public coefficient does not reveal a private coefficient directly; the attack problem concerns the relation across the whole polynomial.</p>
+      <p class="assistive"><b>Scaling convention:</b> the original HPS paper defines <b>h<sub>HPS</sub> = F<sub>q</sub>·g</b> and encrypts as <b>e = p·r·h<sub>HPS</sub> + m</b>. This lab absorbs the factor <b>p</b> into its public key, <b>h = p·h<sub>HPS</sub></b>, so its displayed <b>e = r·h + m</b> is the same algebra under a different public-key scaling convention.</p>
     </section>
 
     <section class="card" id="exhibit2">
@@ -108,7 +109,7 @@ app.innerHTML = `
       <input id="message-input" value="Hello, NTRU 1996!" maxlength="73" aria-describedby="message-help" />
       <p id="message-help" class="assistive">Maximum 73 bytes for this demo's N=443 encoding.</p>
       <p id="message-meta" class="assistive" role="status" aria-live="polite"></p>
-      <p class="ring-story"><b>Why ternary (base 3)?</b> This NTRU form sets <b>p = 3</b>, so a balanced representative uses −1, 0, and +1. The demo writes each byte (0–255) across 6 balanced-base-3 slots. Keeping message coefficients small helps keep the decryption lift inside its ±q/2 window (Exhibit 2, Step 4).</p>
+      <p class="ring-story"><b>Why ternary (base 3)?</b> This NTRU form sets <b>p = 3</b>. The demo writes each byte (0–255) as six ordinary positional base-3 digits, then stores digit 2 as its centered residue representative −1 modulo 3. That is not a balanced-ternary expansion: for example, byte 2 is stored as [−1, 0, …], not [−1, +1, …]. Keeping the residue representatives small helps keep the decryption witness inside its ±q/2 window (Exhibit 2, Step 4).</p>
 
       <h3 class="step-h">Step 2 — scramble it with the public key</h3>
       <div class="controls">
@@ -148,7 +149,7 @@ app.innerHTML = `
 
       <h3 class="step-h">The equations, unlocked as you go</h3>
       <p class="assistive">Hover any symbol chip for a one-line definition. Locked rows are greyed until their inputs are on screen.</p>
-      <ol class="scheme-eqs" aria-label="NTRU scheme equations, revealed progressively">
+      <ol class="scheme-eqs" aria-label="NTRU scheme equations, revealed progressively" tabindex="0">
         <li class="eq-step" data-eq="h" data-unlocked="false">
           <span class="eq-badge" data-state="locked" aria-live="polite">Needs a keypair</span>
           <div class="math-display" data-tex-display="h = p \\cdot F_q \\cdot g \\pmod q"></div>
@@ -166,14 +167,14 @@ app.innerHTML = `
         </li>
         <li class="eq-step" data-eq="recover" data-unlocked="false">
           <span class="eq-badge" data-state="locked" aria-live="polite">Needs Decrypt</span>
-          <div class="math-display" data-tex-display="m \\equiv F_p \\cdot (f \\cdot e \\bmod p) \\pmod p"></div>
-          <p class="eq-gloss">Recovery: reduce mod <span class="chip" title="the prime 3">p</span> and the p·r·g layer vanishes; <span class="chip" title="f⁻¹ mod p">F_p</span> undoes the leftover f·m to return <span class="chip" title="the original message">m</span>.</p>
+          <div class="math-display" data-tex-display="m \\equiv F_p \\cdot (\\langle f \\cdot e \\rangle_q \\bmod p) \\pmod p"></div>
+          <p class="eq-gloss">Recovery: first reduce <span class="chip" title="the private key times the ciphertext">f·e</span> modulo <span class="chip" title="the ciphertext modulus 2048">q</span> and choose its centered representative. Then reduce that lift modulo <span class="chip" title="the prime 3">p</span>, where the p·r·g layer vanishes; <span class="chip" title="f⁻¹ mod p">F_p</span> undoes the leftover f·m to return <span class="chip" title="the original message">m</span>.</p>
         </li>
       </ol>
-      <p class="assistive">The third line is the identity that makes decryption work: reduced mod p the p·r·g term vanishes, leaving f·m, which F<sub>p</sub> inverts back to m.</p>
+      <p class="assistive">The third line is the congruence that makes decryption work. Decryption first center-lifts f·e modulo q; reducing that lift modulo p makes the p·r·g term vanish, leaving f·m, which F<sub>p</sub> inverts back to m.</p>
 
       <h3 class="step-h">Step 3 — watch decryption peel the layers off</h3>
-      <p class="assistive">The pipeline below animates the real recovered polynomials left to right. The <b>danger zone</b> band marks ±q/2: a coefficient that crosses it wraps mod q and corrupts the message. Decrypt to populate it.</p>
+      <p class="assistive">The pipeline below animates the real recovered polynomials left to right. The bands mark where the displayed centered residue approaches ±q/2. That residue distance is not proof that the unreduced integer witness never wrapped; Step 4 reports the witness separately. Decrypt to populate it.</p>
       <div class="pipeline" id="dec-pipeline" role="group" aria-label="Decryption pipeline: e to a to mod p to recovered message">
         <figure class="pipe-cell">
           <figcaption>e — ciphertext</figcaption>
@@ -181,8 +182,8 @@ app.innerHTML = `
         </figure>
         <span class="pipe-arrow" aria-hidden="true"><span class="pipe-op">× f</span>→</span>
         <figure class="pipe-cell pipe-cell-wide">
-          <figcaption>a = ⟨f·e⟩ — lifted, with ±q/2 danger zone</figcaption>
-          <canvas id="pipe-a" width="300" height="150" role="img" aria-label="Lifted polynomial coefficients with wraparound danger zone"></canvas>
+          <figcaption>a = ⟨f·e⟩<sub>q</sub> — centered residue near ±q/2</figcaption>
+          <canvas id="pipe-a" width="300" height="150" role="img" aria-label="Centered residue coefficients and distance to the plus or minus q over 2 boundary"></canvas>
           <span class="pipe-margin" id="pipe-margin" role="status" aria-live="polite"></span>
         </figure>
         <span class="pipe-arrow" aria-hidden="true"><span class="pipe-op">mod p</span>→</span>
@@ -213,7 +214,7 @@ app.innerHTML = `
 
       <h3 class="step-h">Part A — the geometry: reducing a basis finds a short vector</h3>
       <p>Below is the honest 2D case: Gauss–Lagrange reduction, the exact analogue of LLL, computed live step by step. Watch the basis vectors (b₁, b₂) shrink onto the same fixed lattice. The lattice points never move — only the basis describing them gets shorter and more orthogonal. The determinant stays constant because every step is unimodular.</p>
-      <p>LLL is polynomial-time but coarse; BKZ is stronger and grows expensive with block size. The coefficient shapes follow the <a class="paper-link" href="https://www.ntru.org/f/hps98.pdf" target="_blank" rel="noopener">original HPS paper</a>: <b>f ∈ L(df,df−1)</b> and <b>g,r ∈ L(d,d)</b>. The demo's <b>N=443, p=3, q=2048</b> scale and the number <b>143</b> echo Table 1 of the official <a class="paper-link" href="https://www.ntru.org/f/NTRUEncrypt.zip" target="_blank" rel="noopener">first-round NTRUEncrypt supporting package</a>, but combining them with the original equations and three demo-selected weights is an educational hybrid. It does <em>not</em> implement submitted NTRU-443, and the N=443 row in <a class="paper-link" href="https://eprint.iacr.org/2015/708" target="_blank" rel="noopener">ePrint 2015/708</a> is product-form rather than this flat profile; neither source's security estimate transfers.</p>
+      <p>LLL is polynomial-time but coarse; BKZ is stronger and grows expensive with block size. The coefficient shapes follow the <a class="paper-link" href="https://www.ntru.org/f/hps98.pdf" target="_blank" rel="noopener">original HPS paper</a>: <b>f ∈ L(df,df−1)</b> and <b>g,r ∈ L(d,d)</b>. The demo's <b>N=443, p=3, q=2048</b> scale and the number <b>143</b> echo Table 1 of the official <a class="paper-link" href="https://www.ntru.org/f/NTRUEncrypt.zip" target="_blank" rel="noopener">first-round NTRUEncrypt supporting package</a>, but combining them with the original equations and three demo-selected weights is an educational hybrid. It does <em>not</em> implement submitted NTRU-443, and the distinct N=443 row in the author copy of the published <a class="paper-link" href="https://jmschanck.info/papers/20170110-ntruparams.pdf" target="_blank" rel="noopener">CT-RSA 2017 paper, Table 4</a>, is product-form rather than this flat profile; neither source's security estimate transfers.</p>
       <div class="controls">
         <button id="lll-step" type="button" aria-controls="lattice-canvas lll-readout">Apply Reduction Step</button>
         <button id="lll-auto" type="button" aria-controls="lattice-canvas lll-readout">Auto-Reduce</button>
@@ -229,11 +230,11 @@ app.innerHTML = `
       </div>
 
       <h3 class="step-h">Part B — the bridge: this short vector <em>is</em> the NTRU key</h3>
-      <p>The teaching profile's public lattice has 2N = 886 dimensions, too many to draw. Here is a genuine scaled-down NTRU key — ternary <b>f</b> and <b>g</b>, a computed polynomial inverse, and public <b>h = p·F<sub>q</sub>·g</b> at <b>N=5, q=32</b> — with its true 10-dimensional public lattice. Press <b>Attack</b> to run LLL and check whether a reduced row equals the private-key vector up to sign and cyclic rotation.</p>
+      <p>The teaching profile's public lattice has 2N = 886 dimensions, too many to draw. Here is a genuine scaled-down NTRU key — ternary <b>f</b> and <b>g</b>, a computed polynomial inverse, and public <b>h = p·F<sub>q</sub>·g</b> at <b>N=5, q=32</b> — with its true 10-dimensional public lattice. Loading a small key also computes its LLL reduction in memory; press <b>Reveal computed result</b> to disclose whether a reduced row equals the private-key vector up to sign and cyclic rotation.</p>
       <div class="controls">
-        <button id="bridge-attack" type="button" aria-controls="bridge-out">Attack (run LLL)</button>
+        <button id="bridge-attack" type="button" aria-controls="bridge-out">Reveal computed result</button>
         <button id="bridge-new" type="button" aria-controls="bridge-out">New Small Key</button>
-        <span id="bridge-state" class="status neutral" role="status" aria-live="polite">A fresh small NTRU key is loaded.</span>
+        <span id="bridge-state" class="status neutral" role="status" aria-live="polite">A fresh small NTRU key and hidden LLL result are loaded.</span>
       </div>
       <div id="bridge-out" class="bridge-out">
         <div class="bridge-known">
@@ -243,10 +244,10 @@ app.innerHTML = `
         </div>
         <div class="bridge-target">
           <h4>The hidden short vector (the secret)</h4>
-          <p class="bridge-line" id="bridge-secret">f and g are hidden until you attack.</p>
+          <p class="bridge-line" id="bridge-secret">f and g are hidden until you reveal the computed result.</p>
         </div>
         <div class="bridge-result" id="bridge-result" role="status" aria-live="polite">
-          <p class="bridge-hint">Press <b>Attack</b> to run LLL and reveal what it recovers.</p>
+          <p class="bridge-hint">The LLL reduction is already computed but hidden. Press <b>Reveal computed result</b> to display it.</p>
         </div>
       </div>
       <p class="assistive">Why does it come out rotated or negated? A cyclic rotation or negation of (p·g ‖ f) preserves the short relation, so lattice reduction may return any of them — a genuine ring symmetry, not a demo shortcut. The N=443 view illustrates the same lattice structure, but this page makes no attack-cost or production-security claim for its raw profile.</p>
@@ -642,14 +643,18 @@ function renderWalkthrough() {
       `max |coefficient| = ${w.maxLiftCoeff}  ·  window is ±${half}`,
     ),
     walkthroughStep(
-      `Identity check: ${tex('a \\stackrel{?}{=} \\langle p\\,r\\,g + f\\,m \\rangle \\bmod q')}`,
-      w.identityHolds
-        ? 'holds exactly — a = p·r·g + f·m ✓'
-        : 'mismatch — ciphertext was altered, identity broken ✗',
+      `Congruence check: ${tex('a \\stackrel{?}{=} \\langle p\\,r\\,g + f\\,m \\rangle_q')}`,
+      w.congruenceHolds
+        ? 'verified modulo q — the centered residues agree ✓'
+        : 'mismatch modulo q — ciphertext was altered ✗',
     ),
     walkthroughStep(
-      'Decryption margin before a coefficient wraps mod q',
-      `${w.decryptionMargin} of ${half}  ·  smaller margin ⇒ higher failure risk`,
+      'Displayed residue distance to the ±q/2 boundary',
+      `${w.residueBoundaryDistance} of ${half}  ·  this alone cannot prove that the integer witness did not already wrap`,
+    ),
+    walkthroughStep(
+      `Unreduced integer witness ${tex('p\\,r\\,g + f\\,m')}`,
+      `largest |coefficient| = ${w.unreducedMaxCoeff}  ·  ${w.unreducedWraps ? 'at least one coefficient reaches or crosses ±q/2' : 'all coefficients stay strictly inside ±q/2'}`,
     ),
     walkthroughStep(
       `Strip the ${tex('p\\,r\\,g')} term: ${tex('b = a \\bmod p')}`,
@@ -706,9 +711,8 @@ function drawMiniRing(canvas: HTMLCanvasElement, poly: Polynomial, mode: RingMod
 }
 
 /**
- * Draw the lifted polynomial a = ⟨f·e⟩ as a coefficient bar chart with the
- * ±q/2 wraparound "danger zone" bands. Bars that approach the band are the ones
- * closest to a decryption failure — the margin readout made visual.
+ * Draw the centered residue a = <f·e>_q with bands near +/-q/2. This is only
+ * residue-boundary distance; the unreduced witness is analyzed separately.
  */
 function drawLiftBars(canvas: HTMLCanvasElement, a: Polynomial): void {
   const ctx = clearCanvas(canvas);
@@ -763,7 +767,7 @@ function drawLiftBars(canvas: HTMLCanvasElement, a: Polynomial): void {
 
   if (pipeMargin) {
     const margin = Math.floor(half) - maxMag;
-    pipeMargin.textContent = `largest |coeff| = ${maxMag} · margin to wrap = ${margin} of ${Math.floor(half)}`;
+    pipeMargin.textContent = `largest centered |residue| = ${maxMag} · boundary distance = ${margin} of ${Math.floor(half)}`;
   }
 }
 
@@ -849,7 +853,7 @@ generateButtonEl.addEventListener('click', () => {
         'demo is not ntru-pke-443 and the submitted scheme\'s security estimate does not transfer.',
     );
     if (!sawFailure) {
-      lines.push('No failure in this run. Non-invertible f events are expected and appear on other runs.');
+      lines.push('Retry fallback not exercised. Under this fixed-weight preset, an ordinary session is unlikely to encounter a discarded candidate.');
     }
 
     keyLogEl.textContent = lines.join('\n');
@@ -941,7 +945,7 @@ decryptButtonEl.addEventListener('click', () => {
     setEquationUnlocked(
       'identity',
       true,
-      walkthrough?.identityHolds ? 'verified live ✓' : 'identity broken ✗',
+      walkthrough?.congruenceHolds ? 'verified live ✓' : 'congruence broken ✗',
     );
     setEquationUnlocked(
       'recover',
@@ -985,7 +989,7 @@ tamperButtonEl.addEventListener('click', () => {
   setEquationUnlocked(
     'identity',
     true,
-    walkthrough?.identityHolds ? 'verified live ✓' : 'identity broken ✗',
+    walkthrough?.congruenceHolds ? 'verified live ✓' : 'congruence broken ✗',
   );
   setEquationUnlocked('recover', true, diagnosis.matches ? "m' recovered ✓" : "m' mismatch ✗");
 
@@ -1231,18 +1235,18 @@ function loadBridge(): void {
     bridgeHEl.textContent = `h = ${fmtVec(currentBridge.h)}  (N=${currentBridge.N}, q=${currentBridge.q}, p=${currentBridge.p})`;
   }
   if (bridgeSecretEl) {
-    bridgeSecretEl.textContent = 'f and g are hidden until you attack.';
+    bridgeSecretEl.textContent = 'f and g are hidden until you reveal the computed result.';
   }
   if (bridgeResultEl) {
     bridgeResultEl.innerHTML =
-      '<p class="bridge-hint">Press <b>Attack</b> to run LLL and reveal what it recovers.</p>';
+      '<p class="bridge-hint">The LLL reduction is already computed but hidden. Press <b>Reveal computed result</b> to display it.</p>';
   }
   if (bridgeStateEl) {
-    setStatus(bridgeStateEl, 'A fresh small NTRU key is loaded.', 'neutral');
+    setStatus(bridgeStateEl, 'A fresh small NTRU key and hidden LLL result are loaded.', 'neutral');
   }
 }
 
-function runBridgeAttack(): void {
+function revealBridgeResult(): void {
   if (!currentBridge) {
     loadBridge();
   }
@@ -1263,7 +1267,7 @@ function runBridgeAttack(): void {
       <p class="bridge-line">shortest = ( ${fmtVec(recFirst)} ‖ ${fmtVec(recSecond)} )</p>
       <p class="bridge-hint">It was checked against every sign and cyclic rotation of (p·g ‖ f), and no match was found. Generate another tiny instance to try again.</p>`;
     if (bridgeStateEl) {
-      setStatus(bridgeStateEl, 'Attack complete: no matching private-key vector was found.', 'neutral');
+      setStatus(bridgeStateEl, 'Result revealed: no matching private-key vector was found.', 'neutral');
     }
     return;
   }
@@ -1281,12 +1285,12 @@ function runBridgeAttack(): void {
     <p class="bridge-line bridge-key">= ( p·g ‖ f ), ${rotNote}</p>
     <p class="bridge-hint">The right half <em>is</em> the private key <b>f</b> (up to the rotation/sign symmetry). The lattice was built only from public <b>h</b>, yet reduction found a useful short private-key vector in this tiny instance. Larger constructions require a separate attack analysis; this demo does not assign one to its N=443 profile.</p>`;
   if (bridgeStateEl) {
-    setStatus(bridgeStateEl, 'Attack complete: the short vector is the private key.', 'ok');
+    setStatus(bridgeStateEl, 'Result revealed: the short vector is the private key.', 'ok');
   }
 }
 
 if (bridgeAttackBtn) {
-  bridgeAttackBtn.addEventListener('click', runBridgeAttack);
+  bridgeAttackBtn.addEventListener('click', revealBridgeResult);
 }
 if (bridgeNewBtn) {
   bridgeNewBtn.addEventListener('click', loadBridge);

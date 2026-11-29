@@ -131,8 +131,11 @@ const w = explainDecryption(wEnc.ciphertext, kp.privateKey, {
   g: kp.g,
   m: wMsg,
 });
-const identityPass = w.identityHolds && w.decryptionMargin > 0;
-results.push(`12. decryption identity f·e ≡ p·r·g + f·m holds (margin=${w.decryptionMargin}): ${identityPass ? 'PASS' : 'FAIL'}`);
+const identityPass =
+  w.congruenceHolds &&
+  w.residueBoundaryDistance > 0 &&
+  w.unreducedWitness.length === NTRU_PARAMS.N;
+results.push(`12. decryption congruence holds; residue distance=${w.residueBoundaryDistance}, unreduced max=${w.unreducedMaxCoeff}: ${identityPass ? 'PASS' : 'FAIL'}`);
 
 const gateCount = results.length;
 const allPass = results.every((line) => !line.includes('FAIL'));

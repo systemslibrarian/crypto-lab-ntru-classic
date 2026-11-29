@@ -7,7 +7,7 @@ import { expect, test as base, type Locator, type Page } from '@playwright/test'
  * vectors; neither checks that the *page* tells the truth about the run it just
  * performed. This suite drives the real controls and re-derives every headline
  * from the page's own numbers: the encoding counts against N, the decryption
- * margin against ±q/2, the walkthrough against the pipeline readout, the 2D
+ * centered-residue distance against ±q/2, the walkthrough against the pipeline readout, the 2D
  * reduction's determinant against its own invariance claim, and the lattice
  * attack's "= (p·g ‖ f), rotated by k" against the secret it printed.
  */
@@ -114,7 +114,8 @@ test('keygen: the summary counts the attempts the log printed, and unlocks only 
   // reason, and the run says which case it was.
   expect(log).toContain('Attempt ' + attempts + ': Key generation complete ✓');
   if (attempts === 1) {
-    expect(log).toContain('No failure in this run');
+    expect(log).toContain('Retry fallback not exercised');
+    expect(log).toContain('unlikely to encounter a discarded candidate');
   } else {
     expect(log).toContain('not invertible ✗');
   }
@@ -140,7 +141,24 @@ test('publication boundary: the page does not transfer wire sizes or security cl
     "combining them with the original equations and three demo-selected weights is an educational hybrid",
   );
   await expect(page.locator('#exhibit3')).toContainText(
-    "the N=443 row in ePrint 2015/708 is product-form rather than this flat profile",
+    "the distinct N=443 row in the author copy of the published CT-RSA 2017 paper, Table 4, is product-form rather than this flat profile",
+  );
+  await expect(
+    page.locator('a[href="https://jmschanck.info/papers/20170110-ntruparams.pdf"]'),
+  ).toContainText('CT-RSA 2017 paper, Table 4');
+  await expect(page.locator('#exhibit1')).toContainText(
+    'the original HPS paper defines hHPS = Fq·g and encrypts as e = p·r·hHPS + m',
+  );
+  await expect(page.locator('#exhibit1')).toContainText(
+    'This lab absorbs the factor p into its public key',
+  );
+
+  const recoveryFormula = await page
+    .locator('.eq-step[data-eq="recover"] .math-display')
+    .getAttribute('data-tex-display');
+  expect(recoveryFormula).toContain('\\langle f \\cdot e \\rangle_q');
+  await expect(page.locator('.eq-step[data-eq="recover"]')).toContainText(
+    'first reduce f·e modulo q and choose its centered representative',
   );
 
   const comparison = await flat(page.locator('#exhibit4'));
@@ -166,6 +184,12 @@ test('publication boundary: the page does not transfer wire sizes or security cl
 
 test('encode: the byte budget and the coefficient counts add up to N', async ({ page }) => {
   await open(page);
+  await expect(page.locator('#exhibit2')).toContainText(
+    'six ordinary positional base-3 digits',
+  );
+  await expect(page.locator('#exhibit2')).toContainText(
+    'byte 2 is stored as [−1, 0, …], not [−1, +1, …]',
+  );
   await generateKeypair(page);
 
   const message = 'Hé, NTRU 1996!'; // é is 2 bytes: the counter must be bytes, not chars
@@ -200,7 +224,7 @@ test('encode: the byte budget and the coefficient counts add up to N', async ({ 
     /Encoded (\d+) bytes into (\d+) ternary coefficients with (\d+) zero padding/,
   );
   expect(Number(status[1])).toBe(byteLength);
-  // Six balanced-base-3 slots per byte, and the coefficients plus the padding
+  // Six ordinary base-3 digit slots per byte, stored as centered residues, and the coefficients plus the padding
   // fill the ring exactly.
   expect(Number(status[2])).toBe(byteLength * 6);
   expect(Number(status[2]) + Number(status[3])).toBe(N);
@@ -248,13 +272,15 @@ test('decrypt: the message round-trips and the walkthrough agrees with the pipel
   await page.locator('#decrypt-walkthrough').evaluate((d) => ((d as HTMLDetailsElement).open = true));
   const walk = await flat(page.locator('#walkthrough-body'));
 
-  // The identity that makes decryption work must be checked, not asserted.
-  expect(walk).toContain('holds exactly — a = p·r·g + f·m ✓');
-  expect(walk).not.toContain('identity broken');
+  // The congruence that makes decryption work must be checked, not asserted.
+  expect(walk).toContain('verified modulo q — the centered residues agree ✓');
+  expect(walk).not.toContain('mismatch modulo q');
+  expect(walk).toContain('Unreduced integer witness');
+  expect(walk).toContain('largest |coefficient| =');
 
   const lift = Number(grab(walk, /max \|coefficient\| = (\d+) · window is ±(\d+)/)[1]);
   const window = Number(grab(walk, /max \|coefficient\| = \d+ · window is ±(\d+)/)[1]);
-  const margin = Number(grab(walk, /(\d+) of (\d+) · smaller margin/)[1]);
+  const margin = Number(grab(walk, /(\d+) of (\d+) · this alone cannot prove/)[1]);
   expect(window).toBe(HALF_Q);
   // Margin is what is left of the ±q/2 window: the parts sum to the whole.
   expect(lift + margin).toBe(HALF_Q);
@@ -263,7 +289,7 @@ test('decrypt: the message round-trips and the walkthrough agrees with the pipel
   // The pipeline readout must report the same two numbers.
   const pipe = grab(
     await flat(page.locator('#pipe-margin')),
-    /largest \|coeff\| = (\d+) · margin to wrap = (\d+) of (\d+)/,
+    /largest centered \|residue\| = (\d+) · boundary distance = (\d+) of (\d+)/,
   );
   expect(Number(pipe[1])).toBe(lift);
   expect(Number(pipe[2])).toBe(margin);
@@ -321,7 +347,7 @@ test('decrypt: the message round-trips and the walkthrough agrees with the pipel
   await expect(page.locator('#decode-output')).toHaveText('Recovered text: a different plaintext');
 });
 
-test('tamper: a modified ciphertext breaks the identity and is reported, and re-encrypting recovers', async ({
+test('tamper: a modified ciphertext breaks the congruence and is reported, and re-encrypting recovers', async ({
   page,
 }) => {
   await open(page);
@@ -332,7 +358,7 @@ test('tamper: a modified ciphertext breaks the identity and is reported, and re-
 
   // The honest run's headroom, to compare the tampered one against.
   const honestLift = Number(
-    grab(await flat(page.locator('#pipe-margin')), /largest \|coeff\| = (\d+)/)[1],
+    grab(await flat(page.locator('#pipe-margin')), /largest centered \|residue\| = (\d+)/)[1],
   );
 
   await page.locator('#tamper-ciphertext').click();
@@ -355,21 +381,21 @@ test('tamper: a modified ciphertext breaks the identity and is reported, and re-
   await expect(badges(page)).toHaveText([
     'h is on screen ✓',
     'e is on screen ✓',
-    'identity broken ✗',
+    'congruence broken ✗',
     "m' mismatch ✗",
   ]);
 
   await page.locator('#decrypt-walkthrough').evaluate((d) => ((d as HTMLDetailsElement).open = true));
   const walk = await flat(page.locator('#walkthrough-body'));
-  // The failure is diagnosed by the identity check, and the margin collapses.
-  expect(walk).toContain('mismatch — ciphertext was altered, identity broken ✗');
-  expect(walk).not.toContain('holds exactly');
+  // The failure is diagnosed by the congruence check, and the displayed residue approaches its boundary.
+  expect(walk).toContain('mismatch modulo q — ciphertext was altered ✗');
+  expect(walk).not.toContain('verified modulo q');
   const lift = Number(grab(walk, /max \|coefficient\| = (\d+) · window is ±\d+/)[1]);
-  const margin = Number(grab(walk, /(\d+) of \d+ · smaller margin/)[1]);
+  const margin = Number(grab(walk, /(\d+) of \d+ · this alone cannot prove/)[1]);
   expect(lift + margin).toBe(HALF_Q);
   // The tampered lift is pushed to the edge of the ±q/2 window, far past the
   // headroom the honest ciphertext had.
-  expect(lift, 'tampering must blow the decryption margin').toBeGreaterThan(honestLift);
+  expect(lift, 'tampering must increase the largest centered residue').toBeGreaterThan(honestLift);
   expect(lift).toBeGreaterThan(HALF_Q * 0.9);
 
   // Re-encrypting the same message restores a clean decryption.
@@ -571,7 +597,13 @@ test('lattice attack: the recovered short vector really is (p·g ‖ f) as the p
     expect(coefficient).toBeLessThan(smallQ);
   }
   // The secret stays hidden until the attack runs.
-  await expect(page.locator('#bridge-secret')).toHaveText('f and g are hidden until you attack.');
+  await expect(page.locator('#bridge-secret')).toHaveText(
+    'f and g are hidden until you reveal the computed result.',
+  );
+  await expect(page.locator('#bridge-attack')).toHaveText('Reveal computed result');
+  await expect(page.locator('#exhibit3')).toContainText(
+    'Loading a small key also computes its LLL reduction in memory',
+  );
 
   await page.locator('#bridge-attack').click();
   await expect(page.locator('#bridge-result')).toContainText(
@@ -600,14 +632,14 @@ test('lattice attack: the recovered short vector really is (p·g ‖ f) as the p
     expect(result).toContain('no match was found');
     expect(result).not.toContain('is the private key');
     await expect(page.locator('#bridge-state')).toHaveText(
-      'Attack complete: no matching private-key vector was found.',
+      'Result revealed: no matching private-key vector was found.',
     );
     return;
   }
 
   // The positive claim, verified independently against the printed secret.
   await expect(page.locator('#bridge-state')).toHaveText(
-    'Attack complete: the short vector is the private key.',
+    'Result revealed: the short vector is the private key.',
   );
   const claim = grab(result, /= \( p·g ‖ f \), (an exact match|(negated and )?cyclically rotated by (\d+) — still a valid private key)/);
   const sign = claim[0].includes('negated') ? -1 : 1;
@@ -626,7 +658,13 @@ test('lattice attack: the recovered short vector really is (p·g ‖ f) as the p
 
   // A new instance re-hides the secret and clears the verdict.
   await page.locator('#bridge-new').click();
-  await expect(page.locator('#bridge-secret')).toHaveText('f and g are hidden until you attack.');
-  await expect(page.locator('#bridge-result')).toContainText('Press Attack to run LLL');
-  await expect(page.locator('#bridge-state')).toHaveText('A fresh small NTRU key is loaded.');
+  await expect(page.locator('#bridge-secret')).toHaveText(
+    'f and g are hidden until you reveal the computed result.',
+  );
+  await expect(page.locator('#bridge-result')).toContainText(
+    'The LLL reduction is already computed but hidden.',
+  );
+  await expect(page.locator('#bridge-state')).toHaveText(
+    'A fresh small NTRU key and hidden LLL result are loaded.',
+  );
 });

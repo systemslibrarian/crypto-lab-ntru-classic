@@ -39,6 +39,21 @@ function scalePoly(poly: Polynomial, scalar: number, m: number): Polynomial {
   return out;
 }
 
+/** Cyclic convolution over the integers, without reducing the coefficients. */
+function multiplyInteger(a: Polynomial, b: Polynomial): Polynomial {
+  if (a.length !== b.length) {
+    throw new Error('Polynomial length mismatch');
+  }
+  const out = new Int32Array(a.length);
+  for (let i = 0; i < a.length; i += 1) {
+    for (let j = 0; j < b.length; j += 1) {
+      const k = i + j >= a.length ? i + j - a.length : i + j;
+      out[k] += a[i] * b[j];
+    }
+  }
+  return out;
+}
+
 function assertLength(name: string, poly: Polynomial): void {
   if (!(poly instanceof Int32Array) || poly.length !== NTRU_PARAMS.N) {
     throw new Error(`${name} must be an Int32Array of length ${NTRU_PARAMS.N}`);
@@ -117,7 +132,10 @@ export function generateKeyPair(
   }
 }
 
-/** Encode bytes as ternary polynomial (base-3 coding). */
+/**
+ * Encode bytes as ordinary positional base-3 digits, storing digit 2 as its
+ * centered residue representative -1 modulo 3.
+ */
 export function encodeMessage(bytes: Uint8Array, N: number): Polynomial {
   if (!(bytes instanceof Uint8Array)) {
     throw new Error('Message must be a Uint8Array');
@@ -272,12 +290,18 @@ export interface DecryptionWalkthrough {
   a: Polynomial;
   /** center-lift of (p·r·g + f·m) mod q — what the identity predicts. */
   expectedLift: Polynomial;
-  /** Whether a equals the expected lift (the core NTRU identity holds). */
-  identityHolds: boolean;
+  /** Whether the centered residues agree, proving the NTRU congruence mod q. */
+  congruenceHolds: boolean;
   /** Largest |coefficient| of a after centering. */
   maxLiftCoeff: number;
-  /** q/2 − maxLiftCoeff: headroom before a coefficient would wrap mod q. */
-  decryptionMargin: number;
+  /** q/2 − maxLiftCoeff: distance from the displayed residue to its boundary. */
+  residueBoundaryDistance: number;
+  /** The integer polynomial p·r·g + f·m before reduction modulo q. */
+  unreducedWitness: Polynomial;
+  /** Largest absolute coefficient of the unreduced integer witness. */
+  unreducedMaxCoeff: number;
+  /** Whether any unreduced witness coefficient lies outside (-q/2, q/2). */
+  unreducedWraps: boolean;
   /** a reduced mod p (balanced) — strips the p·r·g term. */
   aModP: Polynomial;
   /** Final recovered message m' = F_p · (a mod p) mod p. */
@@ -287,8 +311,9 @@ export interface DecryptionWalkthrough {
 /**
  * Reproduce the decryption steps while also computing the right-hand side of
  * the identity f·e ≡ p·r·g + f·m (mod q), so the UI can show that the lift the
- * receiver computes is exactly what the algebra predicts — and how much margin
- * separated this ciphertext from modular wraparound.
+ * receiver computes is congruent to what the algebra predicts. The unreduced
+ * integer witness is retained separately because distance from a centered
+ * residue to +/-q/2 does not prove that reduction has not already wrapped it.
  */
 export function explainDecryption(
   e: Polynomial,
@@ -313,11 +338,20 @@ export function explainDecryption(
   const fm = multiply(f, m, NTRU_PARAMS.q);
   const expectedLift = centerReduce(add(prg, fm, NTRU_PARAMS.q), NTRU_PARAMS.q);
 
-  let identityHolds = true;
+  const rgInteger = multiplyInteger(r, g);
+  const fmInteger = multiplyInteger(f, m);
+  const unreducedWitness = new Int32Array(NTRU_PARAMS.N);
+  let unreducedMaxCoeff = 0;
+  for (let i = 0; i < unreducedWitness.length; i += 1) {
+    unreducedWitness[i] = NTRU_PARAMS.p * rgInteger[i] + fmInteger[i];
+    unreducedMaxCoeff = Math.max(unreducedMaxCoeff, Math.abs(unreducedWitness[i]));
+  }
+
+  let congruenceHolds = true;
   let maxLiftCoeff = 0;
   for (let i = 0; i < a.length; i += 1) {
     if (a[i] !== expectedLift[i]) {
-      identityHolds = false;
+      congruenceHolds = false;
     }
     const mag = Math.abs(a[i]);
     if (mag > maxLiftCoeff) {
@@ -331,9 +365,12 @@ export function explainDecryption(
   return {
     a,
     expectedLift,
-    identityHolds,
+    congruenceHolds,
     maxLiftCoeff,
-    decryptionMargin: Math.floor(NTRU_PARAMS.q / 2) - maxLiftCoeff,
+    residueBoundaryDistance: Math.floor(NTRU_PARAMS.q / 2) - maxLiftCoeff,
+    unreducedWitness,
+    unreducedMaxCoeff,
+    unreducedWraps: unreducedMaxCoeff >= NTRU_PARAMS.q / 2,
     aModP,
     recovered,
   };

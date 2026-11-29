@@ -12,8 +12,10 @@ export type Polynomial = Int32Array;
  * It is not an implementation of the submitted ntru-pke-443 scheme. That
  * construction used h = g/(p f + 1), padding, message masking, deterministic
  * coins, and decrypt-and-verify rejection that are absent here. Its security
- * estimates therefore do not transfer to this teaching profile. The N = 443
- * row in ePrint 2015/708 is also product-form, not this flat distribution.
+ * estimates therefore do not transfer to this teaching profile. Table 4 of
+ * the published CT-RSA 2017 paper "Choosing Parameters for NTRUEncrypt"
+ * (author copy: https://jmschanck.info/papers/20170110-ntruparams.pdf) gives a
+ * distinct product-form N = 443 row, not this flat distribution.
  */
 export const NTRU_PARAMS = {
   N: 443,

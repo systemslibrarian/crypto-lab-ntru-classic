@@ -4,7 +4,7 @@
 
 Browser-based educational demo of the original Hoffstein-Pipher-Silverman NTRU equations at `N = 443`, `p = 3`, `q = 2048`, and demo-selected weights `df = dg = dr = 143`. It is a raw teaching construction, not a published parameter set or a submitted/standardized NTRU PKE/KEM, and it claims no production security level.
 
-The code uses the original-style public-key equation `h = p · f⁻¹ · g (mod q)` with these fixed-weight distributions:
+The code uses `h = p · f⁻¹ · g (mod q)` with these fixed-weight distributions:
 
 - N = 443
 - p = 3
@@ -15,9 +15,11 @@ The code uses the original-style public-key equation `h = p · f⁻¹ · g (mod 
 
 The coefficient shapes come from the [original HPS paper](https://www.ntru.org/f/hps98.pdf), which defines `L_f = L(df, df − 1)`, `L_g = L(dg, dg)`, and the blinding space `L_φ = L(d, d)`. The demo itself chooses 143 for all three weights. Its `N = 443`, `p = 3`, `q = 2048` scale and the numeral 143 echo NTRU-443 in Table 1 of the official [first-round NTRUEncrypt supporting package](https://www.ntru.org/f/NTRUEncrypt.zip), but combining those values with the original equations is an educational hybrid—not the published NTRU-443 profile.
 
-The submitted scheme used `h = g/(p f + 1)`, padding, message masking, deterministic coins, and decrypt-and-verify rejection; this demo instead uses the raw equation above, a custom six-trit byte encoding, fresh random `r`, and no ciphertext validation. Its security and decryption-failure estimates therefore do not transfer.
+The original HPS convention defines `h_HPS = f⁻¹ · g (mod q)` and encrypts as `e = p · r · h_HPS + m`. This lab absorbs `p` into the public key, `h = p · h_HPS`, and therefore displays `e = r · h + m`. The two equations are algebraically equivalent; the lab now names the scaling convention explicitly.
 
-Earlier revisions first mislabeled the profile as EESS#1 `ees443ep1`, then incorrectly moved the attribution to [ePrint 2015/708](https://eprint.iacr.org/2015/708). Neither is the source of this flat profile: `ees443ep1` is product-form, and the paper's `N = 443` row uses `(d1, d2, d3, dg, dm) = (9, 8, 5, 148, 115)`. No security or decryption-failure estimate from either construction applies to this demo.
+The submitted scheme used `h = g/(p f + 1)`, padding, message masking, deterministic coins, and decrypt-and-verify rejection; this demo instead uses the raw equation above, a custom six-digit base-3 byte encoding with centered residue representatives, fresh random `r`, and no ciphertext validation. Its security and decryption-failure estimates therefore do not transfer.
+
+Earlier revisions first mislabeled the profile as EESS#1 `ees443ep1`, then incorrectly moved the attribution to an earlier preprint. Neither is the source of this flat profile: `ees443ep1` is product-form, and Table 4 of the published [CT-RSA 2017 paper (author copy)](https://jmschanck.info/papers/20170110-ntruparams.pdf) gives the distinct product-form `N = 443` row `(d1, d2, d3, dg, dm) = (9, 8, 5, 148, 115)`. No security or decryption-failure estimate from either construction applies to this demo.
 
 All polynomial arithmetic is implemented from scratch with `Int32Array` coefficients in the ring `Z[X]/(X^N - 1)`, including:
 
@@ -25,11 +27,11 @@ All polynomial arithmetic is implemented from scratch with `Int32Array` coeffici
 - inversion modulo 3 via polynomial extended Euclidean algorithm
 - inversion modulo 2048 via Hensel lifting from mod 2
 
-The demo explicitly shows probabilistic key generation retries when `f` is not invertible, then walks through encryption and decryption using:
+The demo retains a key-generation retry fallback for a candidate `f` that is not invertible, although the current fixed-weight preset is unlikely to exercise it in an ordinary session. It then walks through encryption and decryption using:
 
 `f · e ≡ p·r·g + f·m (mod q)`
 
-It is built for two audiences at once. A newcomer gets a plain-language on-ramp, a message-encoding-first Exhibit 2 whose four equations unlock only when their objects exist, and an animated decryption pipeline with a visible ±q/2 wraparound danger zone. A professional gets the construction boundary stated explicitly and a computed small-instance lattice exercise: it builds a genuine tiny NTRU keypair, assembles its 2N-dimensional public lattice from `h` alone, and checks whether real LLL recovers a useful private-key vector up to rotation and sign.
+It is built for two audiences at once. A newcomer gets a plain-language on-ramp, a message-encoding-first Exhibit 2 whose four equations unlock only when their objects exist, and an animated decryption pipeline that distinguishes centered-residue boundary distance from the unreduced integer witness. A professional gets the construction boundary stated explicitly and a computed small-instance lattice exercise: it builds a genuine tiny NTRU keypair, assembles its 2N-dimensional public lattice from `h` alone, computes a real LLL result, and reveals whether it recovers a useful private-key vector up to rotation and sign.
 
 ## When to Use It
 
@@ -43,7 +45,7 @@ It is built for two audiences at once. A newcomer gets a plain-language on-ramp,
 
 **[systemslibrarian.github.io/crypto-lab-ntru-classic](https://systemslibrarian.github.io/crypto-lab-ntru-classic/)**
 
-The demo runs its raw NTRU teaching flow in the browser: watch probabilistic key generation discard non-invertible `f`, encode a string to a ternary polynomial, then encrypt, decrypt, and corrupt a ciphertext. A collapsible walkthrough verifies `f · e ≡ p·r·g + f·m (mod q)` with live values and makes clear that corruption is recognized only because the page retained the original plaintext. A live Gauss–Lagrange 2D reduction, a tiny computed NTRU lattice, a construction-aware ML-KEM-768 comparison, and a historical timeline round out the exhibits.
+The demo runs its raw NTRU teaching flow in the browser: observe the key-generation fallback log, encode a string as ordinary base-3 digits represented by ternary residues, then encrypt, decrypt, and corrupt a ciphertext. A collapsible walkthrough verifies `f · e ≡ p·r·g + f·m (mod q)` with live values, separately checks the unreduced witness for wraparound, and makes clear that corruption is recognized only because the page retained the original plaintext. A live Gauss–Lagrange 2D reduction, a tiny precomputed-then-revealed NTRU lattice result, a construction-aware ML-KEM-768 comparison, and a historical timeline round out the exhibits.
 
 ## What Can Go Wrong
 
@@ -86,9 +88,9 @@ npm run dev
 
 A short **"What is NTRU?" intro** opens the page above Exhibit 1: public `h` looks noisy, private `f` is short, and `f` supplies the trapdoor that reverses the public scrambling operation.
 
-1. **Build the keypair** — watch the retry loop discard non-invertible `f`, with ring visualizations of public `h` and private `f`. The page gives the exact 143/142/158 coefficient profile rather than incorrectly calling `f` sparse.
-2. **Encrypt and decrypt** — message-encoding first: encode a string to a **ternary** polynomial (with a note motivating `p = 3`), then encrypt, decrypt, and tamper. The four scheme equations are typeset with KaTeX but stay **locked and dimmed until their inputs appear on screen**, unlocking in sequence (`h` → `e` → identity → recovery), each with a hover glossary for every symbol. An animated **decryption pipeline** flows the real polynomials left to right — `e → a` (with a visible ±q/2 wraparound **danger zone**) → `mod p` → `F_p` → `m'` — and a collapsible **walkthrough** shows the algebra with live values, a verified `f · e ≡ p·r·g + f·m (mod q)` identity check, and the per-ciphertext decryption margin before wraparound. Hovering any ring reveals individual coefficients.
-3. **The lattice perspective** — *Part A* is a live **Gauss–Lagrange reduction** of a 2D lattice: the basis shrinks while its determinant remains invariant. *Part B* builds a genuine small NTRU key (`N=5, q=32`), its true 10-dimensional public lattice from `h` alone, and runs LLL to test recovery of an equivalent short private-key vector.
+1. **Build the keypair** — inspect the key-generation log and its supported retry fallback, with ring visualizations of public `h` and private `f`. The current fixed-weight preset ordinarily succeeds on its first candidate. The page gives the exact 143/142/158 coefficient profile rather than incorrectly calling `f` sparse.
+2. **Encrypt and decrypt** — message-encoding first: encode a string as six ordinary positional base-3 digits per byte, storing digit 2 as residue representative −1, then encrypt, decrypt, and tamper. The four scheme equations are typeset with KaTeX but stay **locked and dimmed until their inputs appear on screen**, unlocking in sequence (`h` → `e` → congruence → recovery), each with a hover glossary for every symbol. An animated **decryption pipeline** flows the real polynomials left to right — `e → a → mod p → F_p → m'` — and a collapsible **walkthrough** distinguishes the verified modulo-`q` congruence, centered-residue boundary distance, and unreduced integer no-wrap check. Hovering any ring reveals individual coefficients.
+3. **The lattice perspective** — *Part A* is a live **Gauss–Lagrange reduction** of a 2D lattice: the basis shrinks while its determinant remains invariant. *Part B* builds a genuine small NTRU key (`N=5, q=32`) and its true 10-dimensional public lattice from `h` alone. Initialization computes LLL; the named control reveals the already-computed result and tests recovery of an equivalent short private-key vector.
 4. **Raw NTRU teaching profile vs ML-KEM-768** — a comparison table that distinguishes an in-memory teaching construction from a standardized byte-level KEM.
 5. **Historical impact and patent story** — a timeline.
 

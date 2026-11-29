@@ -283,7 +283,9 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   await expect(page.locator('#decode-output')).toBeEmpty();
   await expect(page.locator('#enc-status')).toHaveText('Ready.');
   await expect(page.locator('#dec-status')).toHaveText('Decryption pending.');
-  await expect(page.locator('#bridge-secret')).toHaveText('f and g are hidden until you attack.');
+  await expect(page.locator('#bridge-secret')).toHaveText(
+    'f and g are hidden until you reveal the computed result.',
+  );
 
   // Two of the three encrypt/decrypt controls ship DISABLED — the "before the
   // unlock" rendering, which is a real state with its own colours and which the
@@ -746,15 +748,21 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await scanAt('a new random basis on the same lattice');
 
   // ── Exhibit 3B: the bridge to a real NTRU key ───────────────────────────
-  await expect(page.locator('#bridge-secret')).toHaveText('f and g are hidden until you attack.');
+  await expect(page.locator('#bridge-secret')).toHaveText(
+    'f and g are hidden until you reveal the computed result.',
+  );
   await page.click('#bridge-attack');
   await expect(page.locator('#bridge-result')).toContainText(/LLL (recovered|did not recover) the key/);
-  await expect(page.locator('#bridge-secret')).not.toHaveText('f and g are hidden until you attack.');
-  await scanAt('LLL run on the real 10-dimensional NTRU lattice');
+  await expect(page.locator('#bridge-secret')).not.toHaveText(
+    'f and g are hidden until you reveal the computed result.',
+  );
+  await scanAt('computed LLL result revealed for the real 10-dimensional NTRU lattice');
 
   await page.click('#bridge-new');
   await expect(page.locator('#bridge-state')).toContainText(/fresh small NTRU key/i);
-  await expect(page.locator('#bridge-secret')).toHaveText('f and g are hidden until you attack.');
+  await expect(page.locator('#bridge-secret')).toHaveText(
+    'f and g are hidden until you reveal the computed result.',
+  );
   await scanAt('a fresh small key loaded — the secret hidden again');
 
   // ── The last state: everything on the page populated at once ────────────

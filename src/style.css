@@ -307,6 +307,11 @@ input[aria-invalid='true'] {
   list-style: none;
 }
 
+.scheme-eqs:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .math-display {
   color: var(--text);
 }
@@ -482,8 +487,8 @@ input[aria-invalid='true'] {
 
 /* `flex: 0 1 auto` with `min-width: 0`, not `flex: 0 0 auto`. A flex item's base
    size is its MAX-content when the basis is `auto`, and `flex-shrink: 0` then
-   refuses to give any of it back — so the widest figcaption ("a = ⟨f·e⟩ —
-   lifted, with ±q/2 danger zone") sized the cell to 384px inside a 322px card
+   refuses to give any of it back — so a wide lifted-residue figcaption once
+   sized the cell to 384px inside a 322px card
    at 380px, and the document scrolled sideways (WCAG 1.4.10). Shrink plus a
    zeroed `min-width` lets the caption wrap; the canvas inside is already
    `width: 100%`. */

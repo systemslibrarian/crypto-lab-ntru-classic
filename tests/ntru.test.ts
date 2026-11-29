@@ -18,9 +18,12 @@ describe('encodeMessage / decodeMessage', () => {
     expect(Array.from(back)).toEqual(Array.from(bytes));
   });
 
-  it('encodes into balanced-ternary coefficients only ({-1,0,1})', () => {
+  it('stores ordinary base-3 digits as centered residue representatives', () => {
     const poly = encodeMessage(new Uint8Array([255, 17, 200]), NTRU_PARAMS.N);
     for (const c of poly) expect([-1, 0, 1]).toContain(c);
+
+    const two = encodeMessage(new Uint8Array([2]), NTRU_PARAMS.N);
+    expect(Array.from(two.slice(0, 6))).toEqual([-1, 0, 0, 0, 0, 0]);
   });
 
   it('round-trips a UTF-8 string', () => {
@@ -139,11 +142,31 @@ describe('diagnoseDecryption / tamper sensitivity', () => {
     const { ciphertext, blindingPoly } = encrypt(m, kp.publicKey);
     const w = explainDecryption(ciphertext, kp.privateKey, { r: blindingPoly, g: kp.g, m });
 
-    expect(w.identityHolds).toBe(true);
+    expect(w.congruenceHolds).toBe(true);
     expect(Array.from(w.recovered)).toEqual(Array.from(m));
-    // A correct decryption must keep the lift strictly inside the (-q/2, q/2] window.
     expect(w.maxLiftCoeff).toBeLessThan(NTRU_PARAMS.q / 2);
-    expect(w.decryptionMargin).toBeGreaterThan(0);
+    expect(w.residueBoundaryDistance).toBeGreaterThan(0);
+    expect(w.unreducedWitness).toHaveLength(NTRU_PARAMS.N);
+  });
+
+  it('does not confuse positive residue distance with an unreduced no-wrap proof', () => {
+    const f = new Int32Array(NTRU_PARAMS.N);
+    const F_p = new Int32Array(NTRU_PARAMS.N);
+    f[0] = 1;
+    F_p[0] = 1;
+
+    const r = new Int32Array(NTRU_PARAMS.N).fill(1);
+    const g = new Int32Array(NTRU_PARAMS.N);
+    g.fill(1, 0, 350);
+    const m = new Int32Array(NTRU_PARAMS.N);
+    const e = new Int32Array(NTRU_PARAMS.N).fill(1050);
+    const w = explainDecryption(e, { f, F_p }, { r, g, m });
+
+    expect(w.congruenceHolds).toBe(true);
+    expect(w.unreducedMaxCoeff).toBe(1050);
+    expect(w.unreducedWraps).toBe(true);
+    expect(w.maxLiftCoeff).toBe(998);
+    expect(w.residueBoundaryDistance).toBe(26);
   });
 });
 
