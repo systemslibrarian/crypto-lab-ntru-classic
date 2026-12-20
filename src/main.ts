@@ -55,7 +55,7 @@ app.innerHTML = `
       </div>
       <aside class="cl-hero-why" aria-label="Why it matters">
         <span class="cl-hero-why-label">WHY IT MATTERS</span>
-        <p class="cl-hero-why-text">Quantum computers already exist. A sufficiently large fault-tolerant quantum computer running Shor's algorithm would threaten RSA and elliptic-curve cryptography. No efficient quantum algorithm is known for the lattice problems used by NTRU; this 1996 design helped establish lattice cryptography as a post-quantum direction.</p>
+        <p class="cl-hero-why-text">Quantum computers already exist. Even a fault-tolerant machine can be too small or slow for Q-Day, when a quantum computer could break a system like RSA at real key sizes. No efficient quantum algorithm is known for the lattice problems used by NTRU; this 1996 design helped establish lattice cryptography as a post-quantum direction.</p>
       </aside>
     </header>
 
