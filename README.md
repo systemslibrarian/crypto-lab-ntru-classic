@@ -111,3 +111,13 @@ Correctness is guarded by Vitest (polynomial arithmetic, fixed-weight sampling, 
 *Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
 
 *"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
+
+## Further reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+- **Original NTRU construction.** Jeffrey Hoffstein, Jill Pipher, Joseph H. Silverman. NTRU: A ring-based public key cryptosystem. Algorithmic Number Theory (ANTS III), 1998, pp. 267-288. [doi:10.1007/BFb0054868](https://doi.org/10.1007/BFb0054868). The Hoffstein–Pipher–Silverman construction paper. The lab separately identifies its teaching parameters.
+
+<!-- END GENERATED FURTHER READING -->
+
+The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.

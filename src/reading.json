@@ -1,0 +1,10 @@
+[
+  {
+    "doi": "10.1007/BFb0054868",
+    "citation": "Jeffrey Hoffstein, Jill Pipher, Joseph H. Silverman. NTRU: A ring-based public key cryptosystem. Algorithmic Number Theory (ANTS III), 1998, pp. 267-288.",
+    "catalogId": "CL18635",
+    "checkedUtc": "2026-12-21",
+    "label": "Original NTRU construction",
+    "note": "The Hoffstein–Pipher–Silverman construction paper. The lab separately identifies its teaching parameters."
+  }
+]
