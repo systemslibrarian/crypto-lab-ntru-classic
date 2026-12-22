@@ -119,7 +119,7 @@ h2 {
   margin: 0.7rem 0;
 }
 
-button {
+button:where(:not(#challenge *)) {
   border: 1px solid #2f8ca1;
   border-radius: 0.55rem;
   background: linear-gradient(180deg, #102b3d, #0b2232);
@@ -133,12 +133,12 @@ button {
   min-width: 44px;
 }
 
-button:hover {
+button:where(:not(#challenge *)):hover {
   transform: translateY(-1px);
   border-color: var(--accent);
 }
 
-button:disabled {
+button:where(:not(#challenge *)):disabled {
   cursor: not-allowed;
   opacity: 0.6;
   transform: none;
@@ -151,7 +151,7 @@ input:focus-visible {
   outline-offset: 2px;
 }
 
-input {
+input:where(:not(#challenge *)) {
   width: 100%;
   margin-top: 0.35rem;
   border-radius: 0.5rem;
@@ -757,7 +757,7 @@ th {
     padding: 0.8rem;
   }
 
-  button {
+  button:where(:not(#challenge *)) {
     width: 100%;
   }
 
@@ -789,3 +789,66 @@ th {
 #further-reading ul { padding-left: 1.25rem; }
 #further-reading li + li { margin-top: 0.9rem; }
 #further-reading a { color: var(--text); text-decoration: underline; text-underline-offset: 0.12em; }
+
+/* ---- Student Challenge (the shared panel brings its own stylesheet) ---- */
+/* The page's own button and input rules above skip the panel (`:where(:not(#challenge *))` adds no
+   specificity): their gradient background would cover the panel's filled Run button. */
+.lab > .challenge-callout {
+  margin: 0;
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+}
+
+.challenge-callout a {
+  font-weight: 700;
+}
+
+#challenge {
+  /* The shared panel reads these names. They point at this lab's own colours. */
+  --student-accent: var(--accent);
+  --student-accent-hover: var(--accent);
+  --student-accent-ink: #04111f;
+  --student-bg: var(--bg);
+  --student-bg-raised: #0a121f;
+  --student-surface: var(--panel);
+  --student-surface-2: #111b2f;
+  --student-surface-3: var(--panel-border);
+  --student-border: var(--panel-border);
+  --student-border-strong: #6d86b0;
+  --student-text: var(--text);
+  --student-text-dim: var(--text);
+  --student-text-muted: var(--muted);
+  --student-neutral: var(--text);
+  --student-neutral-bg: #111b2f;
+  --student-ok: var(--ok);
+  --student-ok-bg: color-mix(in srgb, var(--ok) 12%, var(--panel));
+  --student-ok-ink: var(--text);
+  --student-warning: var(--warn);
+  --student-warning-bg: color-mix(in srgb, var(--warn) 12%, var(--panel));
+  --student-alarm: #ff7f9a;
+  --student-alarm-bg: color-mix(in srgb, var(--danger) 14%, var(--panel));
+  --student-alarm-ink: var(--text);
+  --student-display: var(--display);
+  --student-mono: var(--mono);
+  box-sizing: border-box;
+  width: 100%;
+  margin: 1rem 0 0;
+  padding: 1rem;
+  border: 1px solid var(--panel-border);
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--panel) 92%, black);
+  /* The shared header is sticky: a link to #challenge or #share= must not hide the heading under it. */
+  scroll-margin-top: 5rem;
+}
+
+/* Code fonts may draw ->, <= and == as one sign that a beginner cannot type. */
+#challenge,
+#challenge :is(#student-code, input, select, pre, code) {
+  font-variant-ligatures: none;
+}
+
+#challenge pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+}

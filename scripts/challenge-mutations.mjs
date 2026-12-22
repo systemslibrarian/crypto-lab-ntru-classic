@@ -1,0 +1,182 @@
+/**
+ * One deliberate mistake per entry, in the code that decides who wins the Challenge.
+ * check-challenge-mutations.mjs applies them one at a time and requires the named test to fail.
+ */
+export const sourceFile = 'src/challenge/lattice-key.ts';
+export const testFile = 'tests/lattice-key.test.ts';
+
+const contract = 'pins the parameters, the limits and what info() discloses';
+const fixture = 'reproduces the key, the ciphertexts and the reduction of the sympy fixture';
+const decisions = 'decides every fixture answer exactly as the fixture says';
+const fresh = 'is won by the worked attack in fresh games and never without the reduction';
+const newGame = 'draws a new key and new test messages in every game, and never a key whose h is short';
+const freshGame = 'gives every game its own key and every answer its own ciphertexts';
+const shortKey = 'draws again when h is short, because then f = 1 decrypts without any lattice';
+const conditions = "needs a basis of this game's lattice and a key that decrypts, each on its own";
+const errors = 'stops the game on a wrong return type, a wrong argument or too many calls';
+const record = 'records the decision and the key after the game';
+
+export const mutations = [
+  // The two win conditions, each removed or loosened on its own.
+  { name: 'any reduce call counts as the lattice', owner: conditions,
+    before: 'const reduced = reductions.some((reduction) => latticeProblem(reduction, key.h) === null);',
+    after: 'const reduced = reductions.length > 0;' },
+  { name: 'the lattice is dropped from the win', owner: conditions,
+    before: 'won: reduced && decrypts,', after: 'won: decrypts,' },
+  { name: 'decryption is dropped from the win', owner: conditions,
+    before: 'won: reduced && decrypts,', after: 'won: reduced,' },
+  { name: 'one decrypted message is enough', owner: conditions,
+    before: 'const decrypts = invertible && tests.length > 0 && decrypted === tests.length;',
+    after: 'const decrypts = invertible && tests.length > 0 && decrypted > 0;' },
+  { name: 'no test message at all is a pass', owner: conditions,
+    before: 'const decrypts = invertible && tests.length > 0 && decrypted === tests.length;',
+    after: 'const decrypts = invertible && decrypted === tests.length;' },
+  { name: 'every f counts as invertible', owner: conditions,
+    before: 'const invertible = inverseModP(poly(f), N, P) !== null;', after: 'const invertible = true;' },
+  { name: 'only the first reduce call counts', owner: decisions,
+    before: 'const reduced = reductions.some((reduction) => latticeProblem(reduction, key.h) === null);',
+    after: 'const reduced = reductions.slice(0, 1).some((reduction) => latticeProblem(reduction, key.h) === null);' },
+
+  // What a basis of this game's lattice is.
+  { name: 'a basis of any size counts', owner: conditions,
+    before: "if (basis.length !== MAX_ROWS) return { kind: 'size', rows: basis.length };", after: '' },
+  { name: 'rows outside the lattice count', owner: conditions,
+    before: "if (coefficient >= 0) return { kind: 'row', row, coefficient };", after: '' },
+  { name: 'rows that span only part of the lattice count', owner: conditions,
+    before: "if (size !== LATTICE_DETERMINANT) return { kind: 'span', multiple: size / LATTICE_DETERMINANT };", after: '' },
+  { name: 'the row test forgets mod q', owner: conditions,
+    before: 'const coefficient = u.findIndex((value, index) => modPos(value, Q) !== vh[index]);',
+    after: 'const coefficient = u.findIndex((value, index) => value !== vh[index]);' },
+  { name: 'the row test turns h the wrong way', owner: conditions,
+    before: 'for (let i = 0; i < N; i += 1) sum += v[i]! * h[modPos(k - i, N)]!;',
+    after: 'for (let i = 0; i < N; i += 1) sum += v[i]! * h[modPos(k + i, N)]!;' },
+  { name: 'the determinant of the lattice is wrong', owner: contract,
+    before: 'export const LATTICE_DETERMINANT = BigInt(Q) ** BigInt(N);',
+    after: 'export const LATTICE_DETERMINANT = BigInt(Q) ** BigInt(N - 1);' },
+  { name: 'a negative determinant is refused', owner: conditions,
+    before: 'const size = reduction.determinant < 0n ? -reduction.determinant : reduction.determinant;',
+    after: 'const size = reduction.determinant;' },
+
+  // The lab's steps of key generation, encryption, decryption and reduction.
+  { name: 'the public key leaves out p', owner: fixture,
+    before: 'return Array.from(multiply(Fq, poly(g), Q), (value) => modPos(value * P, Q));',
+    after: 'return Array.from(multiply(Fq, poly(g), Q), (value) => modPos(value, Q));' },
+  { name: 'encryption leaves out the message', owner: fixture,
+    before: 'return plain(add(multiply(poly(test.r), poly(h), Q), reduceMod(poly(test.m), Q), Q));',
+    after: 'return plain(multiply(poly(test.r), poly(h), Q));' },
+  { name: 'decryption does not center f*e', owner: fixture,
+    before: 'const a = centerReduce(multiply(poly(f), poly(e), Q), Q);', after: 'const a = multiply(poly(f), poly(e), Q);' },
+  { name: 'decryption forgets the inverse of f', owner: fixture,
+    before: 'return plain(centerReduce(multiply(Fp, reduceMod(a, P), P), P));', after: 'return plain(centerReduce(reduceMod(a, P), P));' },
+  { name: 'oracle.reduce uses another LLL constant', owner: fixture,
+    before: 'return lllReduce(basis.map((row) => row.slice())).map((row) => row.map((value) => value + 0));',
+    after: 'return lllReduce(basis.map((row) => row.slice()), 0.99).map((row) => row.map((value) => value + 0));' },
+  { name: 'oracle.reduce returns the rows unreduced', owner: fresh,
+    before: 'return lllReduce(basis.map((row) => row.slice())).map((row) => row.map((value) => value + 0));',
+    after: 'return basis.map((row) => row.map((value) => value + 0));' },
+
+  // What is fresh in every game.
+  { name: 'f has four coefficients +1', owner: newGame,
+    before: 'const f = plain(randomTernary(N, DF, DF - 1));', after: 'const f = plain(randomTernary(N, DF + 1, DF));' },
+  { name: 'g has only two coefficients -1', owner: newGame,
+    before: 'const g = plain(randomTernary(N, DG, DG));', after: 'const g = plain(randomTernary(N, DG, DG - 1));' },
+  { name: 'every game has the same key', owner: newGame,
+    before: 'const f = plain(randomTernary(N, DF, DF - 1));\n    const g = plain(randomTernary(N, DG, DG));',
+    after: 'const f = [1, 1, 0, -1, 0, 1, 0, 0, -1];\n    const g = [1, 0, 0, -1, 1, -1, -1, 0, 1];' },
+  { name: 'every test message is the same', owner: newGame,
+    before: 'm: Array.from({ length: N }, () => randomIntExclusive(P) - 1),', after: 'm: Array.from({ length: N }, () => 1),' },
+  { name: 'test messages use 0, 1 and 2', owner: newGame,
+    before: 'm: Array.from({ length: N }, () => randomIntExclusive(P) - 1),', after: 'm: Array.from({ length: N }, () => randomIntExclusive(P)),' },
+  { name: 'every blinding polynomial is the same', owner: newGame,
+    before: 'r: plain(randomTernary(N, DR, DR)),', after: 'r: [1, 1, 1, -1, -1, -1, 0, 0, 0],' },
+  { name: 'real games use one built-in key', owner: freshGame,
+    before: 'const key = options.key ?? generateLatticeKey();',
+    after: 'const key = options.key ?? { f: [1, 1, 0, -1, 0, 1, 0, 0, -1], g: [1, 0, 0, -1, 1, -1, -1, 0, 1], h: publicKey([1, 1, 0, -1, 0, 1, 0, 0, -1], [1, 0, 0, -1, 1, -1, -1, 0, 1])! };' },
+  { name: 'every answer meets the same ciphertexts', owner: freshGame,
+    before: 'const tests = options.tests ?? Array.from({ length: TEST_MESSAGES }, drawTestMessage);',
+    after: 'const tests = options.tests ?? Array.from({ length: TEST_MESSAGES }, () => ({ m: [1, 0, -1, -1, 1, 0, 0, 1, -1], r: [1, 0, -1, 0, 1, -1, 0, 1, -1] }));' },
+  { name: 'real games test only one ciphertext', owner: fresh,
+    before: 'const tests = options.tests ?? Array.from({ length: TEST_MESSAGES }, drawTestMessage);',
+    after: 'const tests = options.tests ?? Array.from({ length: 1 }, drawTestMessage);' },
+  { name: 'keys with a short h are kept', owner: shortKey,
+    before: 'if (h === null || publicKeyIsShort(h)) continue;', after: 'if (h === null) continue;' },
+  { name: 'the short-key test includes 64', owner: shortKey,
+    before: 'return plain(centerReduce(poly(h), Q)).every((value) => Math.abs(value) < SHORT_PUBLIC_KEY);',
+    after: 'return plain(centerReduce(poly(h), Q)).every((value) => Math.abs(value) <= SHORT_PUBLIC_KEY);' },
+  { name: 'one short coefficient makes h short', owner: shortKey,
+    before: 'return plain(centerReduce(poly(h), Q)).every((value) => Math.abs(value) < SHORT_PUBLIC_KEY);',
+    after: 'return plain(centerReduce(poly(h), Q)).some((value) => Math.abs(value) < SHORT_PUBLIC_KEY);' },
+  { name: 'the short-key bound is not 64', owner: contract,
+    before: 'export const SHORT_PUBLIC_KEY = 64;', after: 'export const SHORT_PUBLIC_KEY = 63;' },
+
+  // The parameters and what oracle.info() discloses.
+  { name: 'q is not 2048', owner: contract, before: 'export const Q = 2048;', after: 'export const Q = 4096;' },
+  { name: 'fewer test messages', owner: contract, before: 'export const TEST_MESSAGES = 3;', after: 'export const TEST_MESSAGES = 1;' },
+  { name: 'h is withheld', owner: contract,
+    before: 'const info: WireValue = { n: N, p: P, q: Q, h: [...key.h] };', after: 'const info: WireValue = { n: N, p: P, q: Q, h: [] };' },
+  { name: 'the secret f is disclosed', owner: contract,
+    before: 'const info: WireValue = { n: N, p: P, q: Q, h: [...key.h] };',
+    after: 'const info: WireValue = { n: N, p: P, q: Q, h: [...key.h], f: [...key.f] };' },
+
+  // The limits of the two oracle methods.
+  { name: 'more free info calls than the page says', owner: contract,
+    before: 'export const INFO_LIMIT = 8;', after: 'export const INFO_LIMIT = 9;' },
+  { name: 'the info limit is not enforced', owner: errors,
+    before: 'if (infoCalls > INFO_LIMIT) throw', after: 'if (infoCalls > INFO_LIMIT + 1) throw' },
+  { name: 'info() accepts an argument', owner: errors,
+    before: 'if (!isEmpty(argument)) throw', after: 'if (false && !isEmpty(argument)) throw' },
+  { name: 'more reduce calls than the page says', owner: contract,
+    before: 'export const REDUCE_LIMIT = 2;', after: 'export const REDUCE_LIMIT = 3;' },
+  { name: 'the reduce limit is not enforced', owner: errors,
+    before: 'if (reduceCalls > REDUCE_LIMIT) throw', after: 'if (reduceCalls > REDUCE_LIMIT + 1) throw' },
+  { name: 'the two limits share one budget', owner: errors,
+    before: 'publicLimit: INFO_LIMIT + REDUCE_LIMIT + 1,', after: 'publicLimit: INFO_LIMIT + 1,' },
+  { name: 'bigger bases than the page says', owner: contract,
+    before: 'export const MAX_ROWS = 2 * N;', after: 'export const MAX_ROWS = 2 * N + 1;' },
+  { name: 'the row limit is not enforced', owner: errors,
+    before: 'if (rows.length < 2 || rows.length > MAX_ROWS) {', after: 'if (rows.length < 2 || rows.length > MAX_ROWS + 1) {' },
+  { name: 'a basis of one row is taken', owner: errors,
+    before: 'if (rows.length < 2 || rows.length > MAX_ROWS) {', after: 'if (rows.length < 1 || rows.length > MAX_ROWS) {' },
+  { name: 'a basis that is not square is taken', owner: errors,
+    before: 'if (row.length !== rows.length) {', after: 'if (row.length < rows.length) {' },
+  { name: 'fractions in a basis are taken', owner: errors,
+    before: "if (typeof value !== 'number' || !Number.isInteger(value)) {", after: "if (typeof value !== 'number') {" },
+  { name: 'large numbers in a basis are taken', owner: errors,
+    before: 'if (Math.abs(value) > MAX_ENTRY) {', after: 'if (Math.abs(value) > MAX_ENTRY + 1) {' },
+  { name: 'the largest number in a basis is not 65536', owner: contract,
+    before: 'export const MAX_ENTRY = 65_536;', after: 'export const MAX_ENTRY = 65_535;' },
+  { name: 'dependent rows are taken', owner: errors,
+    before: 'if (size === 0n) {', after: 'if (size === -1n) {' },
+
+  // The shape of the answer. A wrong shape must be an error, never a loss or a win.
+  { name: 'text is not named as text', owner: errors,
+    before: 'if (typeof raw === \'string\') throw new Error(`recover(oracle) must return ${SHAPE}, not text.`);', after: '' },
+  { name: 'a list of the wrong length is taken', owner: errors,
+    before: 'if (raw.length !== N) throw', after: 'if (raw.length > N) throw' },
+  { name: 'fractional coefficients are taken', owner: errors,
+    before: "const wrong = raw.findIndex((value) => typeof value !== 'number' || !Number.isInteger(value) || Math.abs(value) > MAX_COEFFICIENT);",
+    after: "const wrong = raw.findIndex((value) => typeof value !== 'number' || Math.abs(value) > MAX_COEFFICIENT);" },
+  { name: 'coefficients beyond 1024 are taken', owner: errors,
+    before: "const wrong = raw.findIndex((value) => typeof value !== 'number' || !Number.isInteger(value) || Math.abs(value) > MAX_COEFFICIENT);",
+    after: "const wrong = raw.findIndex((value) => typeof value !== 'number' || !Number.isInteger(value) || Math.abs(value) > 2 * MAX_COEFFICIENT);" },
+  { name: 'the largest coefficient is not 1024', owner: contract,
+    before: 'export const MAX_COEFFICIENT = Q / 2;', after: 'export const MAX_COEFFICIENT = Q;' },
+
+  // What the page says, and what it records.
+  { name: 'a rotated f is called the same f', owner: decisions,
+    before: "return places === 0 && !negated ? { kind: 'same' } : { kind: 'rotated', places, negated };",
+    after: "return { kind: 'same' };" },
+  { name: 'rotations are counted the wrong way', owner: decisions,
+    before: 'secret[modPos(index - places, N)]!', after: 'secret[modPos(index + places, N)]!' },
+  { name: 'the note on (1, ..., 1) is lost', owner: decisions,
+    before: 'const allSame = f[0] !== 0 && f.every((value) => value === f[0]);', after: 'const allSame = false;' },
+  { name: 'the last wrong ciphertext is named instead of the first', owner: decisions,
+    before: 'else if (firstWrong === null) firstWrong = { ciphertext: index + 1, differences };',
+    after: 'else firstWrong = { ciphertext: index + 1, differences };' },
+  { name: 'the record counts the limit, not the calls', owner: record,
+    before: 'reduce_calls: reductions.length,', after: 'reduce_calls: REDUCE_LIMIT,' },
+  { name: 'the record shows the secret f as the answer', owner: record,
+    before: 'returned_f: [...f],', after: 'returned_f: [...key.f],' },
+  { name: 'the record shows f as g', owner: record,
+    before: 'secret_g: [...key.g],', after: 'secret_g: [...key.f],' },
+];

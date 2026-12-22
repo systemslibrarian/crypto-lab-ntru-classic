@@ -1,0 +1,388 @@
+{
+  "recordedAt": "2026-12-22T15:22:24.775Z",
+  "testFile": "tests/lattice-key.test.ts",
+  "sourceSha256": "b0575e64fc89e500dd1397ddf0c657c5fc9d91a2a539791135ff45cda5c4d9b8",
+  "baselineArtifactSha256": "2bf5df2797454bee2e4d5a329f778472d8c634afbc981bc6de1ad04217b3d0fb",
+  "restoredArtifactSha256": "2bf5df2797454bee2e4d5a329f778472d8c634afbc981bc6de1ad04217b3d0fb",
+  "mutations": [
+    {
+      "name": "any reduce call counts as the lattice",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "243df38b002ef64f4c015ced09c1a74a7fe61fa48e3fe542835b22ca1408d6a9",
+      "failedTest": "needs a basis of this game's lattice and a key that decrypts, each on its own"
+    },
+    {
+      "name": "the lattice is dropped from the win",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "82894add073fcf68a89f666c052948f9d71611aa4cf5c103bf725125a81caf98",
+      "failedTest": "needs a basis of this game's lattice and a key that decrypts, each on its own"
+    },
+    {
+      "name": "decryption is dropped from the win",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "0495b572a661d25d36657588efda11693040cb637a16dc5fe82533036b48036c",
+      "failedTest": "needs a basis of this game's lattice and a key that decrypts, each on its own"
+    },
+    {
+      "name": "one decrypted message is enough",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "381f2c75a6518237a212676107ec016510b2f54ad966676ee988393081f0559a",
+      "failedTest": "needs a basis of this game's lattice and a key that decrypts, each on its own"
+    },
+    {
+      "name": "no test message at all is a pass",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "67e5728f283d53646dfa00f66f3429007a6f3873df8d354726d6b26903256a95",
+      "failedTest": "needs a basis of this game's lattice and a key that decrypts, each on its own"
+    },
+    {
+      "name": "every f counts as invertible",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "fddaee9542d55e7efcdfd34abbf8f2215180e4c717aeff6696c5e52c8f0f8956",
+      "failedTest": "needs a basis of this game's lattice and a key that decrypts, each on its own"
+    },
+    {
+      "name": "only the first reduce call counts",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "041b870ad99df0e8337442447b2711616e2710f747830d274f6b6a5d25fe12bb",
+      "failedTest": "decides every fixture answer exactly as the fixture says"
+    },
+    {
+      "name": "a basis of any size counts",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "bbd42c1ee82baa5c6caaeaf5d378ce24c284a87877fbc24b7568084c92eb9219",
+      "failedTest": "needs a basis of this game's lattice and a key that decrypts, each on its own"
+    },
+    {
+      "name": "rows outside the lattice count",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "ca581615bd1a8e7d6cac190866fdb4626a251fcdf88b34139edb71b1974a0de8",
+      "failedTest": "needs a basis of this game's lattice and a key that decrypts, each on its own"
+    },
+    {
+      "name": "rows that span only part of the lattice count",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "97c6c08327ec9d84f0207cd4257da38f39614c2307e2fe05606af77382591184",
+      "failedTest": "needs a basis of this game's lattice and a key that decrypts, each on its own"
+    },
+    {
+      "name": "the row test forgets mod q",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "5555fc6107ae73fb14e483b1cac2beb1ca5dc78bbcee381e3b9d7260434c2316",
+      "failedTest": "needs a basis of this game's lattice and a key that decrypts, each on its own"
+    },
+    {
+      "name": "the row test turns h the wrong way",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "cfe07a6e4c1557cc9765fba2aa31e58ba081e5a56d56826df1df8abc0fd0fe14",
+      "failedTest": "needs a basis of this game's lattice and a key that decrypts, each on its own"
+    },
+    {
+      "name": "the determinant of the lattice is wrong",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "10b70d6afe2d4824faff2c816160d61b03d8846a9da9b4f8cc11c8b0f3fc7d0e",
+      "failedTest": "pins the parameters, the limits and what info() discloses"
+    },
+    {
+      "name": "a negative determinant is refused",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "d5f59c320fe79749c9068f6f5d183d5efa810915713f336c299beb72e9d86917",
+      "failedTest": "needs a basis of this game's lattice and a key that decrypts, each on its own"
+    },
+    {
+      "name": "the public key leaves out p",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "5f2ee07ef87f02209d3ba915c0a17a1fea7d2079a93b82a33ab8e9878466c99d",
+      "failedTest": "reproduces the key, the ciphertexts and the reduction of the sympy fixture"
+    },
+    {
+      "name": "encryption leaves out the message",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "ac82311bcb4a576611d665c3545b82fed09c2ba5f6f5247e40e4adf2696b4c30",
+      "failedTest": "reproduces the key, the ciphertexts and the reduction of the sympy fixture"
+    },
+    {
+      "name": "decryption does not center f*e",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "a9a16d3af279d4c4e0355d10ed0258ea968c8fd97844a6f5c50bd66776340189",
+      "failedTest": "reproduces the key, the ciphertexts and the reduction of the sympy fixture"
+    },
+    {
+      "name": "decryption forgets the inverse of f",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "6d5c8243e0eeb05ae505e89110ca99beef417e2e5f19ada6782436cf45472307",
+      "failedTest": "reproduces the key, the ciphertexts and the reduction of the sympy fixture"
+    },
+    {
+      "name": "oracle.reduce uses another LLL constant",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "35b07620134b627213761cb99a9229c26bc8b22d9174adf0a0fb43e8e65a4e7a",
+      "failedTest": "reproduces the key, the ciphertexts and the reduction of the sympy fixture"
+    },
+    {
+      "name": "oracle.reduce returns the rows unreduced",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "a028201c6465838f549cb79f3817105b8be9da2ef53b470338f7aa70d0cb8936",
+      "failedTest": "is won by the worked attack in fresh games and never without the reduction"
+    },
+    {
+      "name": "f has four coefficients +1",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "f2c44d81cceaa142c6fd94279618c5cacf46370d8a6c98e9c191e9648097317f",
+      "failedTest": "draws a new key and new test messages in every game, and never a key whose h is short"
+    },
+    {
+      "name": "g has only two coefficients -1",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "d918e83587ea5c0662db957983f7767b2d94ce82f18e227af3621946de241433",
+      "failedTest": "draws a new key and new test messages in every game, and never a key whose h is short"
+    },
+    {
+      "name": "every game has the same key",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "80666f3055973ee12778d07e5b54b6964f2309c55074271587f48b58f67cf942",
+      "failedTest": "draws a new key and new test messages in every game, and never a key whose h is short"
+    },
+    {
+      "name": "every test message is the same",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "f566e2d4cc3d95fdeb301400510cf66c836bb9fcf17f8c58eed4b7d922bbf664",
+      "failedTest": "draws a new key and new test messages in every game, and never a key whose h is short"
+    },
+    {
+      "name": "test messages use 0, 1 and 2",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "de2ae16aa2d713029ee66685c4b9be8b546e3405f8f8e9dba90647326478ea92",
+      "failedTest": "draws a new key and new test messages in every game, and never a key whose h is short"
+    },
+    {
+      "name": "every blinding polynomial is the same",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "46bb78bfa2b7e8f06728ed8620f9bcdf91fcecdd60ad025a7acd7d27a9907362",
+      "failedTest": "draws a new key and new test messages in every game, and never a key whose h is short"
+    },
+    {
+      "name": "real games use one built-in key",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "f4dd097ad8ac2cc2a6c4c0164d921f8ce0a74fff344aa582498c88e7cf5d979a",
+      "failedTest": "gives every game its own key and every answer its own ciphertexts"
+    },
+    {
+      "name": "every answer meets the same ciphertexts",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "5faa07ba24141042b73501bbcc460b2fa256254730f8ebaf58d3da982766b7b6",
+      "failedTest": "gives every game its own key and every answer its own ciphertexts"
+    },
+    {
+      "name": "real games test only one ciphertext",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "fe98c0fe5514a7c01b5d224a175ba45e96d64c6c03930f614be40896a454ec61",
+      "failedTest": "is won by the worked attack in fresh games and never without the reduction"
+    },
+    {
+      "name": "keys with a short h are kept",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "f9045356869cc7e110c80d24b9811bd578e39177baacc5ed21bcfcc0a17ef7e3",
+      "failedTest": "draws again when h is short, because then f = 1 decrypts without any lattice"
+    },
+    {
+      "name": "the short-key test includes 64",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "defdc707250d310d3275122c3a78abe09ce41f91be5504c2f78212437237505d",
+      "failedTest": "draws again when h is short, because then f = 1 decrypts without any lattice"
+    },
+    {
+      "name": "one short coefficient makes h short",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "52fffbcfb8e5eee734ec784d8b28d6f01bbb5998dd84fd1186058b86bfaba783",
+      "failedTest": "draws again when h is short, because then f = 1 decrypts without any lattice"
+    },
+    {
+      "name": "the short-key bound is not 64",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "7831c1347a2b7bdbc76d097c6559392392f9087a515a89a34c047070e49ca022",
+      "failedTest": "pins the parameters, the limits and what info() discloses"
+    },
+    {
+      "name": "q is not 2048",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "52c4541418fcbe4aefee090a67b832bfc8f0dc4a4ec887a68226a679a99498f9",
+      "failedTest": "pins the parameters, the limits and what info() discloses"
+    },
+    {
+      "name": "fewer test messages",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "98d4688f7c0367730935c14a3b5c398b8d0b49aca1605e6cc1857315340d7717",
+      "failedTest": "pins the parameters, the limits and what info() discloses"
+    },
+    {
+      "name": "h is withheld",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "da80db85765deb68714a224a11621d6538d2e4846e2666277414ab134e339c44",
+      "failedTest": "pins the parameters, the limits and what info() discloses"
+    },
+    {
+      "name": "the secret f is disclosed",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "bcd729345cfcb5c0c2a5d5c7dd6b81df740336b439b7492b895ae5038a9cc94b",
+      "failedTest": "pins the parameters, the limits and what info() discloses"
+    },
+    {
+      "name": "more free info calls than the page says",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "8e8986a4be7701c8aefbdd3b69cdb9c9bac2722140c7e89623b8fd08777ce2fa",
+      "failedTest": "pins the parameters, the limits and what info() discloses"
+    },
+    {
+      "name": "the info limit is not enforced",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "4e214def3f2e75357aee01910601f7f57d1f5ea27b2e9d41de1eeb97a405eee1",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "info() accepts an argument",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "2fe14505e6f0093f826c3f67f34b0904be5c5eab558c8291db00ae5c97619874",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "more reduce calls than the page says",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "481f8d97fd89ce1045bd202968c4955239ce1582f724685bfea4479c625ff5ea",
+      "failedTest": "pins the parameters, the limits and what info() discloses"
+    },
+    {
+      "name": "the reduce limit is not enforced",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "470963707ba85790321d4e00a14f6359b6dfd5358ca62d1c641e66cd23e31da1",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "the two limits share one budget",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "3d1de7306091eeb45120e2edc7395e46ccf2af15449165b131fbc1a77236e82c",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "bigger bases than the page says",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "02af44967055b8f57477d491ef13b9dd15f0ff7d8922e871917217329b2f6585",
+      "failedTest": "pins the parameters, the limits and what info() discloses"
+    },
+    {
+      "name": "the row limit is not enforced",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "3031ae7c16e8c8e471a4330fcbaab7d5815f9f6758336ed05638f94e14e7f414",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "a basis of one row is taken",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "9d617f084519522f7dfb0908aff72b53ca18f37791a04793ae0f570e7f2df4f2",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "a basis that is not square is taken",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "a2b16cbad7739bc0e503645fd516677fbd22662aeac0a21e74385f899ec06b4d",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "fractions in a basis are taken",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "fa14d827cd64fb7095dd0ae4626dfc64f39f7c5a068fee4de78bd47f94c8dc37",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "large numbers in a basis are taken",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "a5a254af4439be1759dd860d9c7ab1a9f6258ba2632e3d78abd86ab63082d9ad",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "the largest number in a basis is not 65536",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "f6429dc35e8925bbcc9a7ce24017c3210837cc983914d7a9a36e0566152d8c1a",
+      "failedTest": "pins the parameters, the limits and what info() discloses"
+    },
+    {
+      "name": "dependent rows are taken",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "ae4c48252e22fb9740b4ac13b0ce61f4056acc74ecebb88eaab6e3e1f04ad93b",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "text is not named as text",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "5d41746150e3080584481718d36b35691b415daf30df016ea431c1870831fe59",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "a list of the wrong length is taken",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "527bd5c2fabdea168311e0d4541b70e9e55d6fa3b881a28b64af7a6ea004454c",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "fractional coefficients are taken",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "a51b480305520316c64fb0c0f17de67b7b2096260907c82af69014f2831312e7",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "coefficients beyond 1024 are taken",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "ea7f2d4528929a153455aeea3f76cfecbedebeb552f51657aa23b46a5e133cc8",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "the largest coefficient is not 1024",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "715c44045f7113fc11ea8c1f33a314a21b158c56ab900898db589a8e57dd127d",
+      "failedTest": "pins the parameters, the limits and what info() discloses"
+    },
+    {
+      "name": "a rotated f is called the same f",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "af4715632290dfd1d8647896fe47fb77de5a08f42b1710a41c8982168930aab2",
+      "failedTest": "decides every fixture answer exactly as the fixture says"
+    },
+    {
+      "name": "rotations are counted the wrong way",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "0bf2b88cb9fca5f090de42e7bc0c20a0e57b3ee893d417154424d130164361ab",
+      "failedTest": "decides every fixture answer exactly as the fixture says"
+    },
+    {
+      "name": "the note on (1, ..., 1) is lost",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "1e4028741a6933f918235f52f3ab40ec600aef150d46dc1cb8203138d3faace9",
+      "failedTest": "decides every fixture answer exactly as the fixture says"
+    },
+    {
+      "name": "the last wrong ciphertext is named instead of the first",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "88b3d53d24956b7d909b167b256ad99ab0fe58972607c35981e8b2a67799b371",
+      "failedTest": "decides every fixture answer exactly as the fixture says"
+    },
+    {
+      "name": "the record counts the limit, not the calls",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "9209b3eb0c36111c99b7ae164dade63203837b6df0353a84efbd4ee6612f5b21",
+      "failedTest": "records the decision and the key after the game"
+    },
+    {
+      "name": "the record shows the secret f as the answer",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "5733c6f80f9ed62c8050d59d3b67ac6de07f9bbdb3cbb6a953ee05ef804dd0df",
+      "failedTest": "records the decision and the key after the game"
+    },
+    {
+      "name": "the record shows f as g",
+      "file": "src/challenge/lattice-key.ts",
+      "artifactSha256": "6136f223c27a1f4a0e5818e949e771ad87cab852fd5b1ae006eae74f4f4c2d8e",
+      "failedTest": "records the decision and the key after the game"
+    }
+  ],
+  "allKilled": true
+}
