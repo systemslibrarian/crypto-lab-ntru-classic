@@ -27,6 +27,86 @@
       "catalogId": "CL18635",
       "catalogRowAtCheck": 43668,
       "citation": "Jeffrey Hoffstein, Jill Pipher, Joseph H. Silverman. NTRU: A ring-based public key cryptosystem. Algorithmic Number Theory (ANTS III), 1998, pp. 267-288."
+    },
+    {
+      "doi": "10.1007/3-540-69053-0_5",
+      "title": "Lattice Attacks on NTRU",
+      "authors": [
+        "Don Coppersmith",
+        "Adi Shamir"
+      ],
+      "year": 1997,
+      "venue": "Advances in Cryptology (EUROCRYPT 1997)",
+      "publisher": "Springer Science+Business Media",
+      "catalogId": "CL15241",
+      "citation": "Don Coppersmith, Adi Shamir. Lattice attacks on NTRU. Advances in Cryptology (EUROCRYPT 1997), 1997, pp. 52-61.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-69053-0_5",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1007/BF01457454",
+      "title": "Factoring polynomials with rational coefficients",
+      "authors": [
+        "A. K. Lenstra",
+        "Hendrik W. Lenstra Jr.",
+        "László Lovász"
+      ],
+      "year": 1982,
+      "venue": "Mathematische Annalen 261(4)",
+      "publisher": "Springer Nature",
+      "catalogId": "CL18637",
+      "citation": "Arjen K. Lenstra, Hendrik W. Lenstra Jr., László Lovász. Factoring polynomials with rational coefficients. Mathematische Annalen 261(4), 1982, pp. 515-534.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/BF01457454",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1007/978-3-540-74143-5_9",
+      "title": "A Hybrid Lattice-Reduction and Meet-in-the-Middle Attack Against NTRU",
+      "authors": [
+        "Nick Howgrave-Graham"
+      ],
+      "year": 2007,
+      "venue": "Advances in Cryptology (CRYPTO 2007)",
+      "publisher": "Springer Nature",
+      "catalogId": "CL14891",
+      "citation": "Nick Howgrave-Graham. A hybrid lattice-reduction and meet-in-the-middle attack against NTRU. Advances in Cryptology (CRYPTO 2007), 2007, pp. 150-169.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-540-74143-5_9",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1007/978-3-540-45146-4_14",
+      "title": "The Impact of Decryption Failures on the Security of NTRU Encryption",
+      "authors": [
+        "Nick Howgrave-Graham",
+        "Phong Q. Nguyễn",
+        "David Pointcheval",
+        "John Proos",
+        "Joseph H. Silverman",
+        "Ari Singer",
+        "William Whyte"
+      ],
+      "year": 2003,
+      "venue": "Advances in Cryptology (CRYPTO 2003)",
+      "publisher": "Springer Science+Business Media",
+      "catalogId": "CL14561",
+      "citation": "Nick Howgrave-Graham, Phong Q. Nguyen, David Pointcheval, John Proos, Joseph H. Silverman, Ari Singer, William Whyte. The impact of decryption failures on the security of NTRU encryption. Advances in Cryptology (CRYPTO 2003), 2003, pp. 226-246.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-540-45146-4_14",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1007/3-540-44598-6_2",
+      "title": "A Chosen-Ciphertext Attack against NTRU",
+      "authors": [
+        "Éliane Jaulmes",
+        "Antoine Joux"
+      ],
+      "year": 2000,
+      "venue": "Advances in Cryptology (CRYPTO 2000)",
+      "publisher": "Springer Science+Business Media",
+      "catalogId": "CL14406",
+      "citation": "Éliane Jaulmes, Antoine Joux. A chosen-ciphertext attack against NTRU. Advances in Cryptology (CRYPTO 2000), 2000, pp. 20-35.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-44598-6_2",
+      "checkedUtc": "2026-12-23"
     }
   ]
 }

@@ -138,13 +138,32 @@
 
 <section id="further-reading" aria-labelledby="further-reading-title">
     <h2 id="further-reading-title">Further reading</h2>
-    <p>Original construction papers and component specifications for this lab.</p>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
     <ul role="list">
-      <li role="listitem"><strong>Original NTRU construction.</strong> Jeffrey Hoffstein, Jill Pipher, Joseph H. Silverman. NTRU: A ring-based public key cryptosystem. Algorithmic Number Theory (ANTS III), 1998, pp. 267-288. <a href="https://doi.org/10.1007/BFb0054868" target="_blank" rel="noopener noreferrer">doi:10.1007/BFb0054868</a>. The Hoffstein–Pipher–Silverman construction paper. The lab separately identifies its teaching parameters.</li>
+      <li><strong>Original NTRU construction.</strong> Jeffrey Hoffstein, Jill Pipher, Joseph H. Silverman. NTRU: A ring-based public key cryptosystem. Algorithmic Number Theory (ANTS III), 1998, pp. 267-288. <a href="https://doi.org/10.1007/BFb0054868" target="_blank" rel="noopener noreferrer">doi:10.1007/BFb0054868</a>. The Hoffstein–Pipher–Silverman construction paper. The lab separately identifies its teaching parameters.</li>
+      <li><strong>Lattice attack on NTRU keys.</strong> Don Coppersmith, Adi Shamir. Lattice attacks on NTRU. Advances in Cryptology (EUROCRYPT 1997), 1997, pp. 52-61. <a href="https://doi.org/10.1007/3-540-69053-0_5" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-69053-0_5</a>. Recovers an NTRU private key by lattice reduction on a lattice built from the public key: the attack that Exhibit 3, Part B runs on a small key and that the Challenge asks students to write.</li>
+      <li><strong>Original LLL reduction paper.</strong> Arjen K. Lenstra, Hendrik W. Lenstra Jr., László Lovász. Factoring polynomials with rational coefficients. Mathematische Annalen 261(4), 1982, pp. 515-534. <a href="https://doi.org/10.1007/BF01457454" target="_blank" rel="noopener noreferrer">doi:10.1007/BF01457454</a>. The paper that introduced the LLL basis reduction algorithm, as a step toward factoring polynomials in polynomial time; the lab&#39;s lllReduce (delta 0.75), used in Exhibit 3, Part B and by the Challenge&#39;s oracle.reduce, is this algorithm.</li>
+      <li><strong>Hybrid lattice and meet-in-the-middle attack.</strong> Nick Howgrave-Graham. A hybrid lattice-reduction and meet-in-the-middle attack against NTRU. Advances in Cryptology (CRYPTO 2007), 2007, pp. 150-169. <a href="https://doi.org/10.1007/978-3-540-74143-5_9" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-540-74143-5_9</a>. Combines lattice reduction with a meet-in-the-middle search to recover NTRU private keys: the step from the plain LLL reduction that breaks the lab&#39;s toy keys to attacks that NTRU parameter choices must withstand.</li>
+      <li><strong>Decryption failures and NTRU security.</strong> Nick Howgrave-Graham, Phong Q. Nguyen, David Pointcheval, John Proos, Joseph H. Silverman, Ari Singer, William Whyte. The impact of decryption failures on the security of NTRU encryption. Advances in Cryptology (CRYPTO 2003), 2003, pp. 226-246. <a href="https://doi.org/10.1007/978-3-540-45146-4_14" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-540-45146-4_14</a>. Studies how decryption failures, the ±q/2 wraparound that Exhibit 2&#39;s walkthrough checks for, affect NTRU&#39;s security and can lead to private key recovery, which is why a failure rate with no derived bound, as in this lab, is a security question and not only a reliability one.</li>
+      <li><strong>Chosen-ciphertext attack on NTRU.</strong> Éliane Jaulmes, Antoine Joux. A chosen-ciphertext attack against NTRU. Advances in Cryptology (CRYPTO 2000), 2000, pp. 20-35. <a href="https://doi.org/10.1007/3-540-44598-6_2" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-44598-6_2</a>. Recovers the NTRU private key from the decryptions of chosen ciphertexts; the lab&#39;s raw construction decrypts any ciphertext without validation, which is why it claims no IND-CCA security.</li>
     </ul>
   </section>
 
 <!-- END GENERATED FURTHER READING -->
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-kyber-vault/">Kyber Vault</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-lll-break/">LLL Break</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-falcon-seal/">Falcon Seal</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-frodo-vault/">Frodo Vault</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-pq-families/">PQ Families</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
 
 <script type="module" src="/src/main.ts"></script>
   </body>

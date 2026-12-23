@@ -6,5 +6,45 @@
     "checkedUtc": "2026-12-21",
     "label": "Original NTRU construction",
     "note": "The Hoffstein–Pipher–Silverman construction paper. The lab separately identifies its teaching parameters."
+  },
+  {
+    "doi": "10.1007/3-540-69053-0_5",
+    "citation": "Don Coppersmith, Adi Shamir. Lattice attacks on NTRU. Advances in Cryptology (EUROCRYPT 1997), 1997, pp. 52-61.",
+    "catalogId": "CL15241",
+    "checkedUtc": "2026-12-23",
+    "label": "Lattice attack on NTRU keys",
+    "note": "Recovers an NTRU private key by lattice reduction on a lattice built from the public key: the attack that Exhibit 3, Part B runs on a small key and that the Challenge asks students to write."
+  },
+  {
+    "doi": "10.1007/BF01457454",
+    "citation": "Arjen K. Lenstra, Hendrik W. Lenstra Jr., László Lovász. Factoring polynomials with rational coefficients. Mathematische Annalen 261(4), 1982, pp. 515-534.",
+    "catalogId": "CL18637",
+    "checkedUtc": "2026-12-23",
+    "label": "Original LLL reduction paper",
+    "note": "The paper that introduced the LLL basis reduction algorithm, as a step toward factoring polynomials in polynomial time; the lab's lllReduce (delta 0.75), used in Exhibit 3, Part B and by the Challenge's oracle.reduce, is this algorithm."
+  },
+  {
+    "doi": "10.1007/978-3-540-74143-5_9",
+    "citation": "Nick Howgrave-Graham. A hybrid lattice-reduction and meet-in-the-middle attack against NTRU. Advances in Cryptology (CRYPTO 2007), 2007, pp. 150-169.",
+    "catalogId": "CL14891",
+    "checkedUtc": "2026-12-23",
+    "label": "Hybrid lattice and meet-in-the-middle attack",
+    "note": "Combines lattice reduction with a meet-in-the-middle search to recover NTRU private keys: the step from the plain LLL reduction that breaks the lab's toy keys to attacks that NTRU parameter choices must withstand."
+  },
+  {
+    "doi": "10.1007/978-3-540-45146-4_14",
+    "citation": "Nick Howgrave-Graham, Phong Q. Nguyen, David Pointcheval, John Proos, Joseph H. Silverman, Ari Singer, William Whyte. The impact of decryption failures on the security of NTRU encryption. Advances in Cryptology (CRYPTO 2003), 2003, pp. 226-246.",
+    "catalogId": "CL14561",
+    "checkedUtc": "2026-12-23",
+    "label": "Decryption failures and NTRU security",
+    "note": "Studies how decryption failures, the ±q/2 wraparound that Exhibit 2's walkthrough checks for, affect NTRU's security and can lead to private key recovery, which is why a failure rate with no derived bound, as in this lab, is a security question and not only a reliability one."
+  },
+  {
+    "doi": "10.1007/3-540-44598-6_2",
+    "citation": "Éliane Jaulmes, Antoine Joux. A chosen-ciphertext attack against NTRU. Advances in Cryptology (CRYPTO 2000), 2000, pp. 20-35.",
+    "catalogId": "CL14406",
+    "checkedUtc": "2026-12-23",
+    "label": "Chosen-ciphertext attack on NTRU",
+    "note": "Recovers the NTRU private key from the decryptions of chosen ciphertexts; the lab's raw construction decrypts any ciphertext without validation, which is why it claims no IND-CCA security."
   }
 ]

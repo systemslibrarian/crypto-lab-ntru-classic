@@ -79,13 +79,6 @@ npm install
 npm run dev
 ```
 
-## Related Demos
-
-- [crypto-lab-kyber-vault](https://systemslibrarian.github.io/crypto-lab-kyber-vault/) — ML-KEM (FIPS 203), the standardized lattice KEM NTRU is compared against.
-- [crypto-lab-falcon-seal](https://systemslibrarian.github.io/crypto-lab-falcon-seal/) — FN-DSA signatures built on NTRU lattices and FFT sampling.
-- [crypto-lab-frodo-vault](https://systemslibrarian.github.io/crypto-lab-frodo-vault/) — conservative LWE lattice KEM without ring structure.
-- [crypto-lab-pq-families](https://systemslibrarian.github.io/crypto-lab-pq-families/) — overview of the five post-quantum cryptographic families.
-
 ## Exhibits
 
 A short **"What is NTRU?" intro** opens the page above Exhibit 1: public `h` looks noisy, private `f` is short, and `f` supplies the trapdoor that reverses the public scrambling operation.
@@ -199,8 +192,27 @@ Correctness is guarded by Vitest (polynomial arithmetic, fixed-weight sampling, 
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
 - **Original NTRU construction.** Jeffrey Hoffstein, Jill Pipher, Joseph H. Silverman. NTRU: A ring-based public key cryptosystem. Algorithmic Number Theory (ANTS III), 1998, pp. 267-288. [doi:10.1007/BFb0054868](https://doi.org/10.1007/BFb0054868). The Hoffstein–Pipher–Silverman construction paper. The lab separately identifies its teaching parameters.
+- **Lattice attack on NTRU keys.** Don Coppersmith, Adi Shamir. Lattice attacks on NTRU. Advances in Cryptology (EUROCRYPT 1997), 1997, pp. 52-61. [doi:10.1007/3-540-69053-0_5](https://doi.org/10.1007/3-540-69053-0_5). Recovers an NTRU private key by lattice reduction on a lattice built from the public key: the attack that Exhibit 3, Part B runs on a small key and that the Challenge asks students to write.
+- **Original LLL reduction paper.** Arjen K. Lenstra, Hendrik W. Lenstra Jr., László Lovász. Factoring polynomials with rational coefficients. Mathematische Annalen 261(4), 1982, pp. 515-534. [doi:10.1007/BF01457454](https://doi.org/10.1007/BF01457454). The paper that introduced the LLL basis reduction algorithm, as a step toward factoring polynomials in polynomial time; the lab's lllReduce (delta 0.75), used in Exhibit 3, Part B and by the Challenge's oracle.reduce, is this algorithm.
+- **Hybrid lattice and meet-in-the-middle attack.** Nick Howgrave-Graham. A hybrid lattice-reduction and meet-in-the-middle attack against NTRU. Advances in Cryptology (CRYPTO 2007), 2007, pp. 150-169. [doi:10.1007/978-3-540-74143-5_9](https://doi.org/10.1007/978-3-540-74143-5_9). Combines lattice reduction with a meet-in-the-middle search to recover NTRU private keys: the step from the plain LLL reduction that breaks the lab's toy keys to attacks that NTRU parameter choices must withstand.
+- **Decryption failures and NTRU security.** Nick Howgrave-Graham, Phong Q. Nguyen, David Pointcheval, John Proos, Joseph H. Silverman, Ari Singer, William Whyte. The impact of decryption failures on the security of NTRU encryption. Advances in Cryptology (CRYPTO 2003), 2003, pp. 226-246. [doi:10.1007/978-3-540-45146-4_14](https://doi.org/10.1007/978-3-540-45146-4_14). Studies how decryption failures, the ±q/2 wraparound that Exhibit 2's walkthrough checks for, affect NTRU's security and can lead to private key recovery, which is why a failure rate with no derived bound, as in this lab, is a security question and not only a reliability one.
+- **Chosen-ciphertext attack on NTRU.** Éliane Jaulmes, Antoine Joux. A chosen-ciphertext attack against NTRU. Advances in Cryptology (CRYPTO 2000), 2000, pp. 20-35. [doi:10.1007/3-540-44598-6_2](https://doi.org/10.1007/3-540-44598-6_2). Recovers the NTRU private key from the decryptions of chosen ciphertexts; the lab's raw construction decrypts any ciphertext without validation, which is why it claims no IND-CCA security.
 
 <!-- END GENERATED FURTHER READING -->
 
 The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Kyber Vault](https://systemslibrarian.github.io/crypto-lab-kyber-vault/)
+- [LLL Break](https://systemslibrarian.github.io/crypto-lab-lll-break/)
+- [Falcon Seal](https://systemslibrarian.github.io/crypto-lab-falcon-seal/)
+- [Frodo Vault](https://systemslibrarian.github.io/crypto-lab-frodo-vault/)
+- [PQ Families](https://systemslibrarian.github.io/crypto-lab-pq-families/)
+
+<!-- END GENERATED RELATED DEMOS -->
