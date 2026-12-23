@@ -13,7 +13,7 @@
     "catalogId": "CL15241",
     "checkedUtc": "2026-12-23",
     "label": "Lattice attack on NTRU keys",
-    "note": "Recovers an NTRU private key by lattice reduction on a lattice built from the public key: the attack that Exhibit 3, Part B runs on a small key and that the Challenge asks students to write."
+    "note": "Lattice attacks on NTRU by lattice reduction: the kind of attack that Exhibit 3, Part B runs on a small key, reducing the lattice built from the public key h until a short key vector appears, and that the Challenge asks students to write."
   },
   {
     "doi": "10.1007/BF01457454",
@@ -21,7 +21,7 @@
     "catalogId": "CL18637",
     "checkedUtc": "2026-12-23",
     "label": "Original LLL reduction paper",
-    "note": "The paper that introduced the LLL basis reduction algorithm, as a step toward factoring polynomials in polynomial time; the lab's lllReduce (delta 0.75), used in Exhibit 3, Part B and by the Challenge's oracle.reduce, is this algorithm."
+    "note": "The paper that introduced the LLL lattice basis reduction algorithm, as its tool for factoring polynomials with rational coefficients; the lab's lllReduce (delta 0.75), used in Exhibit 3, Part B and by the Challenge's oracle.reduce, is this algorithm."
   },
   {
     "doi": "10.1007/978-3-540-74143-5_9",
@@ -29,7 +29,7 @@
     "catalogId": "CL14891",
     "checkedUtc": "2026-12-23",
     "label": "Hybrid lattice and meet-in-the-middle attack",
-    "note": "Combines lattice reduction with a meet-in-the-middle search to recover NTRU private keys: the step from the plain LLL reduction that breaks the lab's toy keys to attacks that NTRU parameter choices must withstand."
+    "note": "Combines lattice reduction with a meet-in-the-middle search in one attack on NTRU: the step from the plain LLL reduction that breaks the lab's toy keys to attacks that NTRU parameter choices must withstand."
   },
   {
     "doi": "10.1007/978-3-540-45146-4_14",
@@ -45,6 +45,6 @@
     "catalogId": "CL14406",
     "checkedUtc": "2026-12-23",
     "label": "Chosen-ciphertext attack on NTRU",
-    "note": "Recovers the NTRU private key from the decryptions of chosen ciphertexts; the lab's raw construction decrypts any ciphertext without validation, which is why it claims no IND-CCA security."
+    "note": "An attack on NTRU that uses the decryptions of ciphertexts the attacker chooses; the lab's raw construction decrypts any ciphertext without validation and claims no IND-CCA security."
   }
 ]
