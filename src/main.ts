@@ -60,6 +60,16 @@ app.innerHTML = `
       </aside>
     </header>
     <aside class="challenge-callout" aria-label="Student challenge"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></aside>
+    <nav class="exhibit-strip" aria-label="Exhibits">
+      <ol role="list">
+        <li><a class="exhibit-strip-item" href="#exhibit1"><span class="exhibit-strip-num" aria-hidden="true">01</span> Build the Keypair</a></li>
+        <li><a class="exhibit-strip-item" href="#exhibit2"><span class="exhibit-strip-num" aria-hidden="true">02</span> Encrypt and Decrypt</a></li>
+        <li><a class="exhibit-strip-item" href="#exhibit3"><span class="exhibit-strip-num" aria-hidden="true">03</span> The Lattice Perspective</a></li>
+        <li><a class="exhibit-strip-item" href="#exhibit4"><span class="exhibit-strip-num" aria-hidden="true">04</span> Raw NTRU teaching profile vs ML-KEM-768</a></li>
+        <li><a class="exhibit-strip-item" href="#exhibit5"><span class="exhibit-strip-num" aria-hidden="true">05</span> Historical Impact and Patent Story</a></li>
+        <li><a class="exhibit-strip-item" href="#challenge"><span class="exhibit-strip-num" aria-hidden="true">06</span> Challenge</a></li>
+      </ol>
+    </nav>
 
     <section class="card intro-card" id="intro" aria-labelledby="intro-h">
       <h2 id="intro-h">What is NTRU? Start here.</h2>
@@ -297,10 +307,6 @@ app.innerHTML = `
     </section>
   </main>
   <section id="challenge" class="challenge-shell" aria-label="Challenge"></section>
-<footer style="margin-top:3rem;padding:2rem 1rem;border-top:1px solid rgba(128,128,128,.25);text-align:center;font-size:.85rem;line-height:1.9;opacity:.85;font-family:ui-monospace,Menlo,Consolas,monospace">
-  <div><a href="https://github.com/systemslibrarian/crypto-lab-ntru-classic" style="color:#35d6bb">Source on GitHub</a> &middot; <a href="https://crypto-lab.systemslibrarian.dev/" style="color:#35d6bb">More crypto-lab demos</a></div>
-  <div style="margin-top:.75rem;opacity:.75">&ldquo;So whether you eat or drink or whatever you do, do it all for the glory of God.&rdquo; &mdash; 1 Corinthians 10:31</div>
-</footer>
 `;
 
 renderMathIn(app);
