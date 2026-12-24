@@ -160,7 +160,7 @@ npm run build    # type-check and production build
 ## Build & Verify
 
 ```sh
-npm test                          # 9 Python kit tests, then 78 Vitest tests
+npm test                          # 16 Python kit tests, then 78 Vitest tests
 npm run verify                    # 12 project verification gates
 npm run build                     # type check and production build
 npm run test:a11y                 # 24 browser tests on that build
@@ -169,7 +169,7 @@ npm run test:challenge-mutations  # proves that the Challenge tests notice a bro
 
 - **78 unit tests**, 12 of them for the Challenge. They reproduce a toy key, its ciphertexts and
   an LLL reduction computed with sympy and exact rational arithmetic.
-- **9 tests for the Python kit**, which has its own separate Python version of the game.
+- **16 tests for the Python kit**, which has its own separate Python version of the game.
 - **24 browser tests**: the claims and accessibility gates, and 14 for the Challenge. They run
   real Python in the page.
 - **63 deliberate mistakes** in the rules of the Challenge, applied one at a time. Each one
