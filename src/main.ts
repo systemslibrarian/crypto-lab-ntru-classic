@@ -295,14 +295,14 @@ app.innerHTML = `
         <li>1997: US Patent 6,081,597 filed</li>
         <li>1998: ANTS-III publication</li>
         <li>2008–2009: IEEE 1363.1-2008 approved and published (now inactive-reserved)</li>
-        <li>2010: ANSI X9.98-2010 financial-services standard (historical; reaffirmed 2017)</li>
+        <li>2010: ANSI X9.98-2010 financial-services standard (reaffirmed in 2017 as X9.98-2010 (R2017))</li>
         <li>2017: Security Innovation places the NTRUEncrypt patents in the public domain on 28 March (NIST IR 8413-upd1 cites that release but misprints the year as 2007)</li>
         <li>2017: NTRUEncrypt enters NIST's first-round PQC process</li>
         <li>2020: NTRU advances as a third-round finalist</li>
         <li>2022: NIST selects Kyber and does not select NTRU after round three</li>
         <li>2024: ML-KEM standardized as FIPS 203</li>
       </ul>
-      <p>NIST's third-round report identifies NTRU key-generation performance as a significant selection factor and says there was more security evidence for structured Module-LWE. Those are documented factors, not a claim that one slogan decided the selection. The historical standards above are documented by the current <a class="paper-link" href="https://standards.ieee.org/ieee/4/3074/" target="_blank" rel="noopener">IEEE 1363.1-2008 record</a> and <a class="paper-link" href="https://webstore.ansi.org/standards/ascx9/ANSIX9982010" target="_blank" rel="noopener">ANSI X9.98-2010 record</a>. NTRU remains foundational for understanding lattice cryptography.</p>
+      <p>NIST's third-round report identifies NTRU key-generation performance as a significant selection factor and says there was more security evidence for structured Module-LWE. Those are documented factors, not a claim that one slogan decided the selection. The two standards above are documented by the <a class="paper-link" href="https://standards.ieee.org/ieee/1363.1/3074/" target="_blank" rel="noopener">IEEE 1363.1-2008 record</a>, the <a class="paper-link" href="https://webstore.ansi.org/standards/ascx9/ANSIX9982010" target="_blank" rel="noopener">ANSI X9.98-2010 record</a> (now historical) and the <a class="paper-link" href="https://webstore.ansi.org/standards/ascx9/ansix9982010r2017" target="_blank" rel="noopener">reaffirmed 2017 edition</a>. NTRU remains foundational for understanding lattice cryptography.</p>
       <p class="cross-links">Related labs: crypto-lab-kyber-vault, crypto-lab-dilithium-seal, crypto-lab-falcon-seal, crypto-lab-lll-break, crypto-lab-lattice-fault, crypto-lab-hybrid-wire, crypto-lab-harvest-vault.</p>
     </section>
   </main>

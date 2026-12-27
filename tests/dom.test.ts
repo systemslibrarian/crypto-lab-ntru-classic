@@ -54,6 +54,13 @@ describe('UI boot', () => {
       exhibit?.querySelector('a[href="https://www.ntru.org/f/NTRUEncrypt.zip"]'),
     ).not.toBeNull();
     expect(document.querySelector('#exhibit4')?.textContent).not.toContain('2^-80');
+    const history = document.querySelector('#exhibit5');
+    expect(
+      history?.querySelector('a[href="https://standards.ieee.org/ieee/1363.1/3074/"]'),
+    ).not.toBeNull();
+    expect(
+      history?.querySelector('a[href="https://webstore.ansi.org/standards/ascx9/ansix9982010r2017"]'),
+    ).not.toBeNull();
   });
 });
 

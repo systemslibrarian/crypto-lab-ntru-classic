@@ -62,8 +62,8 @@ The demo runs its raw NTRU teaching flow in the browser: observe the key-generat
 
 - NTRU was introduced in 1996 by Jeffrey Hoffstein, Jill Pipher, and Joseph Silverman at Brown University.
 - 1996–1998: invention, CRYPTO rump-session presentation, and ANTS-III publication.
-- 2008–2009: [IEEE 1363.1-2008](https://standards.ieee.org/ieee/4/3074/) was approved and published; IEEE now lists it as inactive-reserved.
-- 2010: [ANSI X9.98-2010](https://webstore.ansi.org/standards/ascx9/ANSIX9982010) specified lattice-based polynomial public-key establishment for financial services; the store lists it as historical and reaffirmed in 2017.
+- 2008–2009: [IEEE 1363.1-2008](https://standards.ieee.org/ieee/1363.1/3074/) was approved and published; IEEE now lists it as inactive-reserved.
+- 2010: [ANSI X9.98-2010](https://webstore.ansi.org/standards/ascx9/ANSIX9982010) specified lattice-based polynomial public-key establishment for financial services. The store lists the 2010 record as historical; the standard was reaffirmed on 2 February 2017 as [X9.98-2010 (R2017)](https://webstore.ansi.org/standards/ascx9/ansix9982010r2017).
 - 2017: Security Innovation's OnBoard Security division [placed all NTRUEncrypt patents in the public domain](https://www.globenewswire.com/news-release/2017/03/28/945815/0/en/Security-Innovation-Makes-NTRUEncrypt-Patent-Free.html) under CC0 1.0, announced 28 March 2017 and naming US 6,081,597, 6,298,137, 6,959,085, and 7,031,468. The companion pqNTRUsign patents were not included. NIST IR 8413-upd1 cites that release but misprints the year as 2007.
 - 2017–2022: NTRU entered the NIST PQC process, advanced as a third-round finalist, and was not selected after round three. NIST identified key-generation performance as a significant selection factor and noted more security evidence for structured Module-LWE.
 - 2024: ML-KEM (Kyber) standardized as FIPS 203. NTRU remains historically foundational and pedagogically important for understanding modern lattice cryptography.
