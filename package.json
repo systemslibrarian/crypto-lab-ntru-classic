@@ -29,7 +29,7 @@
     "happy-dom": "^21.0.4",
     "tsx": "^4.23.16",
     "typescript": "~7.1.2",
-    "vite": "^8.4.5",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },
   "allowScripts": {
@@ -37,6 +37,6 @@
     "esbuild@0.28.1": true
   },
   "dependencies": {
-    "katex": "^0.19.1"
+    "katex": "^0.19.4"
   }
 }
